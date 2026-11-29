@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visionbeat-ml"
+version = "0.1.0"
+description = "VisionBeat sign recognition: landmark extraction, training, evaluation and on-device export"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "torch>=2.2",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Landmark extraction from recorded videos (MediaPipe Tasks + OpenCV)
+extract = ["mediapipe>=0.10.14", "opencv-python-headless>=4.8"]
+# Export to ONNX (always available) and TFLite / LiteRT (ai-edge-torch)
+export = ["onnx>=1.15", "onnxscript>=0.1"]
+tflite = ["ai-edge-torch>=0.2"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+visionbeat-ml = "visionbeat_ml.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["visionbeat_ml*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

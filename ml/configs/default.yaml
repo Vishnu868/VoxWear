@@ -1,0 +1,35 @@
+# VisionBeat sign model training configuration.
+# Paths are relative to the directory you run the command from.
+
+data:
+  root: datasets/landmarks          # folder of .npz clips (from `visionbeat-ml extract`)
+  manifest: datasets/manifest.csv   # built by `visionbeat-ml index`
+  vocab: configs/vocab_v1.csv
+  camera: rgb                       # rgb | ir | all  (separate RGB and IR models, see docs)
+
+model:
+  dim: 160
+  conv_layers: 3
+  kernel: 5
+  attn_layers: 2
+  heads: 4
+  ff_mult: 2
+  dropout: 0.1
+
+train:
+  epochs: 120
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  warmup_epochs: 3
+  patience: 25                      # stop if val top-1 has not improved for this many epochs
+  empty_frac: 0.05                  # share of extra "no hands at all" background windows
+  balance_classes: true
+  seed: 0
+  num_workers: 0
+
+decoder:                            # streaming settings shipped with the model
+  threshold: 0.6
+  min_consecutive: 2
+  stride_frames: 6                  # run the classifier every N camera frames

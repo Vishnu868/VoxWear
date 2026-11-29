@@ -1,0 +1,74 @@
+gloss,category,en,te,hi
+HELLO,greeting,hello,నమస్కారం,नमस्ते
+THANK_YOU,greeting,thank you,ధన్యవాదాలు,धन्यवाद
+SORRY,greeting,sorry,క్షమించండి,माफ़ कीजिए
+PLEASE,greeting,please,దయచేసి,कृपया
+YES,response,yes,అవును,हाँ
+NO,response,no,కాదు,नहीं
+OK,response,okay,సరే,ठीक है
+WAIT,response,wait,ఆగండి,रुकिए
+STOP,response,stop,ఆపండి,रोकिए
+HELP,need,help,సహాయం,मदद
+WATER,need,water,నీళ్ళు,पानी
+FOOD,need,food,భోజనం,खाना
+TOILET,need,toilet,టాయిలెట్,शौचालय
+MEDICINE,need,medicine,మందు,दवा
+DOCTOR,need,doctor,డాక్టర్,डॉक्टर
+SLEEP,need,sleep,నిద్ర,नींद
+PAIN,health,pain,నొప్పి,दर्द
+SICK,health,unwell,ఒంట్లో బాగోలేదు,बीमार
+EMERGENCY,health,emergency,అత్యవసరం,आपातकाल
+HOSPITAL,place,hospital,ఆసుపత్రి,अस्पताल
+HOME,place,home,ఇల్లు,घर
+BUS,place,bus,బస్సు,बस
+TIRED,feeling,tired,అలసట,थकान
+HUNGRY,feeling,hungry,ఆకలి,भूख
+THIRSTY,feeling,thirsty,దాహం,प्यास
+HAPPY,feeling,happy,సంతోషం,खुश
+SAD,feeling,sad,బాధ,दुखी
+ANGRY,feeling,angry,కోపం,गुस्सा
+SCARED,feeling,scared,భయం,डर
+HOT,feeling,hot,వేడి,गर्मी
+COLD,feeling,cold,చలి,ठंड
+I,person,I,నేను,मैं
+YOU,person,you,మీరు,आप
+MOTHER,person,mother,అమ్మ,माँ
+FATHER,person,father,నాన్న,पिताजी
+FRIEND,person,friend,స్నేహితుడు,दोस्त
+FAMILY,person,family,కుటుంబం,परिवार
+WHAT,question,what,ఏమిటి,क्या
+WHERE,question,where,ఎక్కడ,कहाँ
+WHEN,question,when,ఎప్పుడు,कब
+WHO,question,who,ఎవరు,कौन
+WHY,question,why,ఎందుకు,क्यों
+HOW,question,how,ఎలా,कैसे
+HOW_MUCH,question,how much,ఎంత,कितना
+WANT,action,want,కావాలి,चाहिए
+COME,action,come,రండి,आइए
+GO,action,go,వెళ్ళండి,जाइए
+GIVE,action,give,ఇవ్వండి,दीजिए
+CALL,action,call someone,పిలవండి,बुलाइए
+UNDERSTAND,action,understand,అర్థమైంది,समझ
+REPEAT,action,please repeat,మళ్ళీ చెప్పండి,फिर से बोलिए
+SLOW,action,slowly,నెమ్మదిగా,धीरे
+WRITE,action,write,రాయండి,लिखिए
+NOW,time,now,ఇప్పుడు,अभी
+TODAY,time,today,ఈరోజు,आज
+TOMORROW,time,tomorrow,రేపు,कल
+TIME,time,time,సమయం,समय
+MONEY,thing,money,డబ్బు,पैसे
+PHONE,thing,phone,ఫోన్,फ़ोन
+GOOD,descriptor,good,మంచిది,अच्छा
+BAD,descriptor,bad,బాగాలేదు,बुरा
+MORE,descriptor,more,ఇంకా,और
+FINISHED,descriptor,finished,అయిపోయింది,ख़त्म
+ONE,number,one,ఒకటి,एक
+TWO,number,two,రెండు,दो
+THREE,number,three,మూడు,तीन
+FOUR,number,four,నాలుగు,चार
+FIVE,number,five,ఐదు,पाँच
+SIX,number,six,ఆరు,छह
+SEVEN,number,seven,ఏడు,सात
+EIGHT,number,eight,ఎనిమిది,आठ
+NINE,number,nine,తొమ్మిది,नौ
+TEN,number,ten,పది,दस

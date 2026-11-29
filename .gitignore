@@ -1,12 +1,35 @@
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+*.egg-info/
 .ipynb_checkpoints/
-data/
-dataset/
-models/
-outputs/
+
+# Data and model artefacts (never commit raw footage or personal data)
+datasets/
+runs/
+exports/
+*.mp4
+*.mov
+*.npz
 *.pt
-*.joblib
+*.onnx
+*.tflite
+*.task
+
+# Secrets
 .env
+*.keystore
+*.jks
+local.properties
+google-services.json
+
+# Android / Gradle
+android/.gradle/
+android/**/build/
+android/.idea/
+android/captures/
+*.iml
+.DS_Store
