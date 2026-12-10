@@ -1,7 +1,8 @@
 """VoxWear-FPV dataset recorder.
 
 For each captured frame it saves: the RGB image, a night-vision (negative) image,
-the 21 MediaPipe landmarks, and metadata.  SPACE = capture, A = auto-capture (0.5 s), Q = quit.
+the 21 MediaPipe landmarks, and metadata.
+Each run is one recording *session* (used for session-disjoint splits by train_gesture.py --data custom).  SPACE = capture, A = auto-capture (0.5 s), Q = quit.
 """
 import argparse
 import csv
@@ -10,25 +11,13 @@ import os
 import time
 from datetime import datetime
 
+import sys
+
 import cv2
-import numpy as np
 
-from voxwear.gesture import HandTracker
-
-
-def night_vision(bgr: np.ndarray) -> np.ndarray:
-    neg = cv2.bitwise_not(bgr)
-    gray = cv2.cvtColor(neg, cv2.COLOR_BGR2GRAY)
-    gray = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)   # contrast boost
-    tinted = np.zeros_like(bgr)
-    tinted[:, :, 1] = gray                                                   # green tint
-    tinted[:, :, 0] = tinted[:, :, 2] = (gray * 0.25).astype(np.uint8)
-    return tinted
-
-
-def lighting_condition(bgr: np.ndarray) -> str:
-    v = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)[:, :, 2].mean()
-    return "bright" if v > 170 else "normal" if v > 100 else "dim" if v > 50 else "dark"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+from voxwear.gesture import HandTracker, draw_landmarks  # noqa: E402
+from voxwear.nightvision import lighting_condition, night_vision  # noqa: E402
 
 
 def main():
@@ -46,12 +35,13 @@ def main():
     meta = open(meta_path, "a", newline="")
     writer = csv.writer(meta)
     if new_file:
-        writer.writerow(["file", "gesture", "timestamp", "lighting", "handedness", "landmarks"])
+        writer.writerow(["file", "gesture", "session", "timestamp", "lighting", "handedness", "landmarks"])
 
     cap = cv2.VideoCapture(args.camera)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
     tracker = HandTracker()
+    session = f"{args.gesture}_{datetime.now():%Y%m%d_%H%M%S}"
     saved, auto, last, failed = 0, False, 0.0, 0
 
     while saved < args.samples:
@@ -61,7 +51,7 @@ def main():
         lm, handed = tracker.landmarks(frame)
         view = frame.copy()
         if lm is not None:
-            tracker.draw(view, lm)
+            draw_landmarks(view, lm)
         cv2.putText(view, f"{args.gesture} {saved}/{args.samples} {'AUTO' if auto else ''}",
                     (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
         cv2.imshow("VoxWear FPV recorder", view)
@@ -77,7 +67,7 @@ def main():
             name = f"{args.gesture}_{datetime.now():%Y%m%d_%H%M%S_%f}.jpg"
             cv2.imwrite(os.path.join(args.out, "normal", args.gesture, name), frame)
             cv2.imwrite(os.path.join(args.out, "negative", args.gesture, name), night_vision(frame))
-            writer.writerow([name, args.gesture, datetime.now().isoformat(),
+            writer.writerow([name, args.gesture, session, datetime.now().isoformat(),
                              lighting_condition(frame), handed, json.dumps(lm.round(5).tolist())])
             saved, last = saved + 1, time.time()
 

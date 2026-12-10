@@ -1,0 +1,55 @@
+{
+  "model": "majority",
+  "train_time_s": 0.013196706771850586,
+  "temperature": 9.999994828362096,
+  "test": {
+    "accuracy": 0.024542683684783635,
+    "balanced_accuracy": 0.029411764705882353,
+    "macro_f1": 0.0014091040798644564,
+    "weighted_f1": 0.0011758286541757492,
+    "top3_accuracy": 0.07860023170361825,
+    "ece": 0.0048690811306660794,
+    "nll": 3.526360034942627,
+    "n": 201119,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.0048690811306660794,
+    "nll": 3.526360034942627,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "val": {
+    "accuracy": 0.029411764705882353,
+    "balanced_accuracy": 0.029411764705882353,
+    "macro_f1": 0.001680672268907563,
+    "weighted_f1": 0.001680672268907563,
+    "top3_accuracy": 0.08823529411764706,
+    "ece": 1.0956736212763829e-10,
+    "nll": 3.526359796524048,
+    "n": 34000,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "input": "86-d features",
+  "model_file": "models/gesture_majority.joblib",
+  "model_size_mb": 0.000698089599609375,
+  "data": {
+    "dataset": "hagrid",
+    "train": 204000,
+    "val": 34000,
+    "test": 201119,
+    "train_per_class": 6000,
+    "classes": 34
+  }
+}

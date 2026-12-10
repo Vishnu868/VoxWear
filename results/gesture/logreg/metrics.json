@@ -1,0 +1,55 @@
+{
+  "model": "logreg",
+  "train_time_s": 762.1964974403381,
+  "temperature": 0.9298367578332877,
+  "test": {
+    "accuracy": 0.938867038917258,
+    "balanced_accuracy": 0.9500785595488608,
+    "macro_f1": 0.9440379320944312,
+    "weighted_f1": 0.9391694467788483,
+    "top3_accuracy": 0.9850387084263545,
+    "ece": 0.022318227726043645,
+    "nll": 0.2564935088157654,
+    "n": 201119,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9108686896812335,
+      "selective_accuracy": 0.9737435382356313
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.01342047175668232,
+    "nll": 0.25587382912635803,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9199429193661464,
+      "selective_accuracy": 0.9716568117696657
+    }
+  },
+  "val": {
+    "accuracy": 0.9490882352941177,
+    "balanced_accuracy": 0.9490882352941176,
+    "macro_f1": 0.9487899748039554,
+    "weighted_f1": 0.9487899748039554,
+    "top3_accuracy": 0.9885294117647059,
+    "ece": 0.0246717404802056,
+    "nll": 0.21899399161338806,
+    "n": 34000,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.921235294117647,
+      "selective_accuracy": 0.9784496520017879
+    }
+  },
+  "input": "86-d features",
+  "model_file": "models/gesture_logreg.joblib",
+  "model_size_mb": 0.010408401489257812,
+  "data": {
+    "dataset": "hagrid",
+    "train": 204000,
+    "val": 34000,
+    "test": 201119,
+    "train_per_class": 6000,
+    "classes": 34
+  }
+}

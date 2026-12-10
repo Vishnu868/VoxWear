@@ -1,16 +1,27 @@
 """VoxWear real-time assistant: gesture, speech, environment and agent threads + TTS output.
 
-Keys in the video window:  Q = quit,  E = toggle environment detection.
+    python main.py                                  # offline agent, best gesture model
+    python main.py --llm ollama:qwen3:4b            # local LLM through Ollama
+    python main.py --llm openai:gpt-4o-mini         # API LLM (OPENAI_API_KEY)
+
+Keys in the video window:  Q = quit,  E = toggle environment detection,  N = toggle night mode.
+Needs a webcam, a microphone and a display (for headless use see scripts/demo.py).
 """
 import argparse
+import os
 import queue
+import sys
 import threading
 import time
 
 import cv2
 
-from voxwear.agent import VoxWearAgent
-from voxwear.gesture import GestureRecognizer
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+
+from voxwear.agent import VoxWearAgent  # noqa: E402
+from voxwear.gesture import GestureRecognizer, draw_landmarks  # noqa: E402
+from voxwear.nightvision import enhance_low_light, lighting_condition  # noqa: E402
+from voxwear.pipeline import EventDebouncer  # noqa: E402
 
 
 def speech_worker(inbox: queue.Queue, stop: threading.Event, model_size: str):
@@ -35,7 +46,8 @@ def agent_worker(inbox: queue.Queue, outbox: queue.Queue, agent: VoxWearAgent, s
         label = payload["gesture"] if kind == "gesture" else payload
         print(f"[{time.strftime('%H:%M:%S')}] User ({kind}): {label}\n"
               f"[{time.strftime('%H:%M:%S')}] VoxWear: {reply}")
-        outbox.put(reply)
+        if kind == "gesture" and reply:
+            outbox.put(reply)                     # gestures are spoken; speech is displayed
 
 
 def tts_worker(outbox: queue.Queue, stop: threading.Event):
@@ -48,11 +60,23 @@ def tts_worker(outbox: queue.Queue, stop: threading.Event):
             continue
 
 
+def env_worker(agent: VoxWearAgent, latest: dict, stop: threading.Event, enabled: dict, weights: str):
+    from voxwear.environment import EnvironmentDetector
+    env = None
+    while not stop.is_set():
+        if enabled["on"] and latest.get("frame") is not None:
+            env = env or EnvironmentDetector(weights)
+            agent.update_environment(env.describe(latest["frame"]))
+        time.sleep(5)                             # scene refresh every 5 s
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="models/gesture_xgb.joblib")
-    ap.add_argument("--llm", default="openai:gpt-4o-mini")
-    ap.add_argument("--whisper", default="base")
+    ap.add_argument("--model", default="models/gesture_transformer.pt")
+    ap.add_argument("--llm", default="offline")
+    ap.add_argument("--whisper", default="base.en")
+    ap.add_argument("--yolo", default="models/yolo/yolo26n.pt")
+    ap.add_argument("--threshold", type=float, default=0.7)
     ap.add_argument("--no-speech", action="store_true")
     ap.add_argument("--camera", type=int, default=0)
     args = ap.parse_args()
@@ -60,47 +84,44 @@ def main():
     stop = threading.Event()
     inbox, outbox = queue.Queue(maxsize=10), queue.Queue(maxsize=10)
     agent = VoxWearAgent(args.llm)
-    recognizer = GestureRecognizer(args.model)
+    recognizer = GestureRecognizer(args.model, threshold=args.threshold)
+    latest, env_on = {"frame": None}, {"on": False}
 
     threads = [threading.Thread(target=agent_worker, args=(inbox, outbox, agent, stop), daemon=True),
-               threading.Thread(target=tts_worker, args=(outbox, stop), daemon=True)]
+               threading.Thread(target=tts_worker, args=(outbox, stop), daemon=True),
+               threading.Thread(target=env_worker, args=(agent, latest, stop, env_on, args.yolo), daemon=True)]
     if not args.no_speech:
-        threads.append(threading.Thread(target=speech_worker, args=(inbox, stop, args.whisper),
-                                        daemon=True))
+        threads.append(threading.Thread(target=speech_worker, args=(inbox, stop, args.whisper), daemon=True))
     for t in threads:
         t.start()
 
-    env, env_on, last_env, last_gesture, last_sent = None, False, 0.0, None, 0.0
+    debounce, night = EventDebouncer(2.0), "auto"
     cap = cv2.VideoCapture(args.camera)
     while True:
         ok, frame = cap.read()
         if not ok:
             break
-        g = recognizer.predict(frame)
+        dark = lighting_condition(frame) == "dark"
+        proc = enhance_low_light(frame) if (night == "on" or (night == "auto" and dark)) else frame
+        latest["frame"] = proc
+        g = recognizer.predict(proc)
         status = "No gesture"
         if g:
-            recognizer.tracker.draw(frame, g["landmarks"])
+            draw_landmarks(frame, g["landmarks"])
             status = f"{g['gesture'].upper()} {g['confidence']:.0%} ({g['intent']})"
-            # send to agent at most every 2 s, and only when the gesture changes
-            if g["gesture"] != last_gesture and time.time() - last_sent > 2 and not inbox.full():
+            if debounce(g["gesture"], time.time()) and not inbox.full():
                 inbox.put(("gesture", {k: v for k, v in g.items() if k != "landmarks"}))
-                last_gesture, last_sent = g["gesture"], time.time()
-        if env_on and time.time() - last_env > 5:
-            if env is None:
-                from voxwear.environment import EnvironmentDetector
-                env = EnvironmentDetector()
-            agent.update_environment(env.describe(frame))
-            last_env = time.time()
-
         cv2.putText(frame, status, (15, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
-        cv2.putText(frame, f"Env: {'ON' if env_on else 'OFF'}", (15, 70),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+        cv2.putText(frame, f"Env: {'ON' if env_on['on'] else 'OFF'}  Night: {night}  State: {agent.state}",
+                    (15, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         cv2.imshow("VoxWear", frame)
         key = cv2.waitKey(1) & 0xFF
         if key == ord("q"):
             break
         if key == ord("e"):
-            env_on = not env_on
+            env_on["on"] = not env_on["on"]
+        if key == ord("n"):
+            night = {"auto": "on", "on": "off", "off": "auto"}[night]
 
     stop.set()
     cap.release()
