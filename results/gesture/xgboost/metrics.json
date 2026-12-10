@@ -1,0 +1,56 @@
+{
+  "model": "xgboost",
+  "train_time_s": 196.1509816646576,
+  "temperature": 1.1420720716316315,
+  "test": {
+    "accuracy": 0.9519637627474281,
+    "balanced_accuracy": 0.9599468179018629,
+    "macro_f1": 0.9560166599787417,
+    "weighted_f1": 0.9523419279638007,
+    "top3_accuracy": 0.9904832462373023,
+    "ece": 0.009114665352092372,
+    "nll": 0.15845920145511627,
+    "n": 201119,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9506461348753723,
+      "selective_accuracy": 0.9741883855580487
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.0017292891632842019,
+    "nll": 0.1562022864818573,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9401697502473659,
+      "selective_accuracy": 0.9774811461451403
+    }
+  },
+  "val": {
+    "accuracy": 0.9592352941176471,
+    "balanced_accuracy": 0.959235294117647,
+    "macro_f1": 0.959179590317382,
+    "weighted_f1": 0.959179590317382,
+    "top3_accuracy": 0.9922647058823529,
+    "ece": 0.00899760355931873,
+    "nll": 0.13475076854228973,
+    "n": 34000,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9605294117647059,
+      "selective_accuracy": 0.9776777512401249
+    }
+  },
+  "input": "86-d features",
+  "best_iteration": 189,
+  "model_file": "models/gesture_xgboost.joblib",
+  "model_size_mb": 8.165992736816406,
+  "data": {
+    "dataset": "hagrid",
+    "train": 204000,
+    "val": 34000,
+    "test": 201119,
+    "train_per_class": 6000,
+    "classes": 34
+  }
+}

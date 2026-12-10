@@ -1,0 +1,56 @@
+{
+  "model": "xgboost",
+  "train_time_s": 0.584874153137207,
+  "temperature": 0.7794105094829267,
+  "test": {
+    "accuracy": 0.9979166666666667,
+    "balanced_accuracy": 0.998046875,
+    "macro_f1": 0.9979826901802564,
+    "weighted_f1": 0.997917073382356,
+    "top3_accuracy": 1.0,
+    "ece": 0.006002520148952802,
+    "nll": 0.009097247384488583,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.99375,
+      "selective_accuracy": 1.0
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.0027950424700975414,
+    "nll": 0.005372014828026295,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.9958333333333333,
+      "selective_accuracy": 1.0
+    }
+  },
+  "val": {
+    "accuracy": 0.9958333333333333,
+    "balanced_accuracy": 0.9959415584415585,
+    "macro_f1": 0.9958634837748653,
+    "weighted_f1": 0.9958337031424367,
+    "top3_accuracy": 1.0,
+    "ece": 0.007954244315624238,
+    "nll": 0.015000373125076294,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.99375,
+      "selective_accuracy": 0.9979035639412998
+    }
+  },
+  "input": "86-d features",
+  "best_iteration": 111,
+  "model_file": "runs/synth_models/gesture_xgboost.joblib",
+  "model_size_mb": 0.0800943374633789,
+  "data": {
+    "dataset": "synthetic",
+    "train": 1440,
+    "val": 480,
+    "test": 480,
+    "train_per_class": 6000,
+    "classes": 8
+  }
+}

@@ -3,10 +3,18 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+.pytest_cache/
+# raw + processed data are downloaded by scripts/download_data.py
 data/
 dataset/
-models/
+runs/
+logs/
 outputs/
-*.pt
-*.joblib
+*.zip
+*.tar.gz
 .env
+# large / reproducible model artefacts (small trained models ARE committed)
+models/yolo/
+models/*.onnx
+models/gesture_random_forest.joblib
+models/*_smoke*

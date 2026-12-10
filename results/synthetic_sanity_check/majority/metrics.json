@@ -1,0 +1,55 @@
+{
+  "model": "majority",
+  "train_time_s": 0.005856037139892578,
+  "temperature": 9.999996304838628,
+  "test": {
+    "accuracy": 0.1375,
+    "balanced_accuracy": 0.125,
+    "macro_f1": 0.03021978021978022,
+    "weighted_f1": 0.03324175824175824,
+    "top3_accuracy": 0.38125,
+    "ece": 0.007638883590698253,
+    "nll": 2.078972578048706,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.012018886208534252,
+    "nll": 2.0793683528900146,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "val": {
+    "accuracy": 0.09791666666666667,
+    "balanced_accuracy": 0.125,
+    "macro_f1": 0.022296015180265655,
+    "weighted_f1": 0.017465211891208095,
+    "top3_accuracy": 0.3375,
+    "ece": 0.03194444974263509,
+    "nll": 2.0822508335113525,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.0,
+      "selective_accuracy": NaN
+    }
+  },
+  "input": "86-d features",
+  "model_file": "runs/synth_models/gesture_majority.joblib",
+  "model_size_mb": 0.0005178451538085938,
+  "data": {
+    "dataset": "synthetic",
+    "train": 1440,
+    "val": 480,
+    "test": 480,
+    "train_per_class": 6000,
+    "classes": 8
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "hands": 1308352,
+  "users": 64156,
+  "images": 1086158,
+  "classes": [
+    "call",
+    "dislike",
+    "fist",
+    "four",
+    "grabbing",
+    "grip",
+    "hand_heart",
+    "hand_heart2",
+    "holy",
+    "like",
+    "little_finger",
+    "middle_finger",
+    "mute",
+    "no_gesture",
+    "ok",
+    "one",
+    "palm",
+    "peace",
+    "peace_inverted",
+    "point",
+    "rock",
+    "stop",
+    "stop_inverted",
+    "take_picture",
+    "three",
+    "three2",
+    "three3",
+    "three_gun",
+    "thumb_index",
+    "thumb_index2",
+    "timeout",
+    "two_up",
+    "two_up_inverted",
+    "xsign"
+  ],
+  "train": {
+    "hands": 983991,
+    "users": 55892
+  },
+  "val": {
+    "hands": 123230,
+    "users": 4159
+  },
+  "test": {
+    "hands": 201131,
+    "users": 4107
+  }
+}

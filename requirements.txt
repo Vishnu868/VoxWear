@@ -1,12 +1,30 @@
-mediapipe>=0.10,<0.10.15
-opencv-python>=4.8
-numpy>=1.24
+# core
+numpy>=1.26
+scipy>=1.11
 pandas>=2.0
-scikit-learn>=1.3
-xgboost>=2.0
+scikit-learn>=1.5
+xgboost>=2.1
+lightgbm>=4.3
+torch>=2.4
 joblib>=1.3
-openai-whisper>=20231117
-sounddevice>=0.4.6
-pyttsx3>=2.90
-ultralytics>=8.1
-openai>=1.12
+matplotlib>=3.8
+# vision / hands
+mediapipe>=0.10.21        # Tasks API HandLandmarker (tested with 1.3.0)
+opencv-python-headless>=4.9
+ultralytics>=8.4          # YOLO26 / YOLO11 / YOLOv8
+# speech
+openai-whisper>=20240930
+soundfile>=0.12
+jiwer>=3.0
+sounddevice>=0.4.6        # live microphone (main.py only)
+pyttsx3>=2.90             # TTS (falls back to espeak-ng CLI / print)
+# on-device export
+onnx>=1.16
+onnxruntime>=1.18
+onnxscript>=0.1
+# data download / docs / tests
+remotezip>=0.12
+reportlab>=4.0
+pymupdf>=1.24             # renders the PDF guide pages for checking
+pytest>=7
+# optional LLM backends: openai>=1.40 (API) or a local Ollama server

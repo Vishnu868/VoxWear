@@ -1,0 +1,128 @@
+{
+  "model": "transformer",
+  "train_time_s": 18.70030403137207,
+  "temperature": 0.3158176974068953,
+  "test": {
+    "accuracy": 0.7458333333333333,
+    "balanced_accuracy": 0.7338817966733839,
+    "macro_f1": 0.7201485413419126,
+    "weighted_f1": 0.7294899974583899,
+    "top3_accuracy": 0.99375,
+    "ece": 0.26080442865689596,
+    "nll": 0.8243520259857178,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.03958333333333333,
+      "selective_accuracy": 1.0
+    }
+  },
+  "test_calibrated": {
+    "ece": 0.07057874128222466,
+    "nll": 0.5108218789100647,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.6416666666666667,
+      "selective_accuracy": 0.8863636363636364
+    }
+  },
+  "val": {
+    "accuracy": 0.73125,
+    "balanced_accuracy": 0.7495923979504489,
+    "macro_f1": 0.7304599991949592,
+    "weighted_f1": 0.7153573885615401,
+    "top3_accuracy": 0.9791666666666666,
+    "ece": 0.26162306678791836,
+    "nll": 0.8666560649871826,
+    "n": 480,
+    "at_threshold_0.7": {
+      "threshold": 0.7,
+      "coverage": 0.025,
+      "selective_accuracy": 1.0
+    }
+  },
+  "input": "21x2 normalised landmarks",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.20978036986457,
+      "val_acc": 0.19791666666666666,
+      "val_macro_f1": 0.10413944778329415,
+      "time_s": 2.0506629943847656
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.0593538761138914,
+      "val_acc": 0.13958333333333334,
+      "val_macro_f1": 0.07862936712422205,
+      "time_s": 3.7555503845214844
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.8675119135114882,
+      "val_acc": 0.33125,
+      "val_macro_f1": 0.2338134968529585,
+      "time_s": 5.497130870819092
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.6618704054090712,
+      "val_acc": 0.40625,
+      "val_macro_f1": 0.3715285532243869,
+      "time_s": 7.111445903778076
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.4360205305947198,
+      "val_acc": 0.6145833333333334,
+      "val_macro_f1": 0.5760148790803097,
+      "time_s": 8.835657358169556
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.3259025308820935,
+      "val_acc": 0.6041666666666666,
+      "val_macro_f1": 0.5823973075330393,
+      "time_s": 10.889367818832397
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.2383037673102484,
+      "val_acc": 0.6583333333333333,
+      "val_macro_f1": 0.6528048201282892,
+      "time_s": 12.875919818878174
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.1630913972854615,
+      "val_acc": 0.7041666666666667,
+      "val_macro_f1": 0.7049971287960481,
+      "time_s": 14.844240188598633
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.123586082458496,
+      "val_acc": 0.73125,
+      "val_macro_f1": 0.7304599991949592,
+      "time_s": 16.89128875732422
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.1201984326044718,
+      "val_acc": 0.7291666666666666,
+      "val_macro_f1": 0.7279707688769195,
+      "time_s": 18.699427604675293
+    }
+  ],
+  "n_params": 311816,
+  "model_file": "runs/synth_models/gesture_transformer.pt",
+  "model_size_mb": 1.2098283767700195,
+  "data": {
+    "dataset": "synthetic",
+    "train": 1440,
+    "val": 480,
+    "test": 480,
+    "train_per_class": 6000,
+    "classes": 8
+  }
+}
