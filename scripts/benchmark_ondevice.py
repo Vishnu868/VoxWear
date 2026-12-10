@@ -88,7 +88,7 @@ def main():
             continue
         p = GesturePredictor(f, calibrated=False, threads=1)
         onnx_path = os.path.join(a.models_dir, f"gesture_{name}.onnx")
-        torch.onnx.export(p.model, torch.from_numpy(xs[:1]), onnx_path, input_names=["landmarks"],
+        torch.onnx.export(p.model, torch.from_numpy(xs[:2]), onnx_path, input_names=["landmarks"],
                           output_names=["logits"], dynamic_axes={"landmarks": {0: "batch"}, "logits": {0: "batch"}},
                           opset_version=17, dynamo=False)
         q_path = onnx_path.replace(".onnx", ".int8.onnx")

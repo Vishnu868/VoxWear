@@ -413,3 +413,329 @@ EQ("ECE = Σ<sub>b</sub> (|B<sub>b</sub>| / N) · | acc(B<sub>b</sub>) − conf(
 TECH("At run time the calibrated probabilities of the last k = 5 frames are averaged (moving average); an event "
      "fires when the averaged confidence ≥ 0.7, the gesture differs from the previous event and at least 2 s have "
      "passed (debouncing).")
+
+# ================================================================== 7. Gesture results
+H1("Results I: Gesture Recognition on Unseen People")
+SIMPLE(f"We tested every model on <b>{SUM.get('test_n', 0):,}</b> hand photos from <b>people the models never saw</b> "
+       f"during training. Guessing at random would be right about 3 % of the time (34 gestures). The best model, the "
+       f"{B}, is right <b>{pct(BR.get('accuracy'))}</b> of the time; the original VoxWear design (XGBoost on 86 "
+       f"numbers) gets {pct(XG.get('accuracy'))}. All learned models are close: the 21 hand dots already carry almost "
+       f"all the information, so the remaining mistakes are mostly gestures that look alike in 2-D.")
+rows = [["Model", "Acc.", "Macro-F1", "Top-3", "ECE raw → cal.", "Coverage @0.7", "Acc. @0.7", "Size MB"]]
+order = ["majority", "logreg", "random_forest", "xgboost", "lightgbm", "mlp", "gcn", "transformer"]
+for m in order:
+    if m not in ROWS:
+        continue
+    x = ROWS[m]
+    rows.append([PRETTY[m] + (" (best)" if m == BEST else ""), f3(x["accuracy"]), f3(x["macro_f1"]), f3(x["top3"]),
+                 f"{x['ece']:.3f} → {x['ece_calibrated']:.3f}", f3(x["coverage@0.7"]),
+                 "—" if m == "majority" else f3(x["sel_acc@0.7"]), f"{x['size_mb']:.2f}"])
+TABLE(rows, [4.4, 1.3, 1.6, 1.3, 2.4, 1.9, 1.6, 1.5], bold_rows=(order.index(BEST) + 1,) if BEST in ROWS else ())
+TECH(["Test set: the full official HaGRIDv2 test split restricted to users absent from training (2 overlapping users "
+      "/ 12 hands removed), 4,105 people. Model choice was made on the <b>validation</b> users "
+      "(<font face='DVM'>best_by_val</font>), never on test.",
+      "Coverage @0.7 = fraction of hands where the calibrated confidence ≥ 0.7 (VoxWear speaks); Acc. @0.7 = accuracy "
+      "on those hands. At this threshold the best model answers for "
+      f"{pct(BR.get('coverage@0.7'))} of hands and is right {pct(BR.get('sel_acc@0.7'))} of the time.",
+      "Differences between the top four learned models are ≈ 0.2 percentage points; on 201 k test hands the 95 % "
+      "binomial interval is about ±0.1 pp, so the ranking is real but small. The practical gains of the neural models "
+      "are size (0.25–1.2 MB vs 8 MB) and robustness to rotation (below), not raw accuracy."])
+FIGURE("results/gesture/fig_model_comparison.png", "Accuracy and macro-F1 per model on the unseen-user test split.", 15)
+FIGURE(f"results/gesture/fig_confusion_{BEST}.png", f"Row-normalised confusion matrix of the {B}.", 15.5)
+tc = CONF.get("top_confusions", [])[:6]
+if tc:
+    H2("Where the model gets confused")
+    TABLE([["True gesture", "Predicted as", "Rate"]] + [[t, p, pct(v)] for v, t, p in tc], [5, 5, 3])
+    SIMPLE("The biggest confusion is between <i>thumb_index</i> and <i>thumb_index2</i>: the same two fingers, "
+           "differing mainly in depth/orientation, which a flat (2-D) picture cannot see well. 'timeout' vs 'holy' and "
+           "'one' vs 'mute' are similar pairs. None of these swaps change a safety-critical intent.")
+FIGURE("results/gesture/fig_per_class_f1.png", "Per-class F1 of the best model.", 15)
+H2("Calibration")
+SIMPLE("Before calibration the neural models were <i>too modest</i>: label smoothing teaches them never to be 100 % "
+       "sure, so they said '70 %' when they were right 90 % of the time (ECE ≈ 0.07–0.13). One number, the "
+       "temperature T, fixes this: after scaling, 'I am 80 % sure' really means right about 80 % of the time.")
+TECH(f"Fitted temperatures: MLP T = {GM['mlp'].get('temperature', 0):.2f}, GCN T = {GM['gcn'].get('temperature', 0):.2f}, "
+     f"Transformer T = {GM['transformer'].get('temperature', 0):.2f} (T &lt; 1 sharpens under-confident outputs); "
+     f"XGBoost T = {GM['xgboost'].get('temperature', 0):.2f} (slightly over-confident). Accuracy is unchanged by T.")
+FIGURE("results/gesture/fig_reliability.png", "Reliability diagram and accuracy-vs-coverage curve after temperature "
+       "scaling (validation-fitted T).", 15)
+FIGURE("results/gesture/fig_training_curves.png", "Training curves of the neural models (validation macro-F1 per epoch).", 15)
+H2("Fairness across people")
+pu = FAIR.get("per_user", {})
+fr = [["Group", "Value", "Hands", "Accuracy"]]
+for k in ["gender", "age", "race"]:
+    for g, v in FAIR.get(k, {}).items():
+        fr.append([k, "unlabelled" if g == "None" else g, f"{v['n']:,}", pct(v["accuracy"])])
+TABLE(fr, [3, 4, 3, 3])
+TECH([f"Per-user accuracy over {pu.get('users_with_20+_hands', 0):,} test users with ≥ 20 hands: mean "
+      f"{pct(pu.get('mean'))}, median {pct(pu.get('p50'))}, 10th percentile {pct(pu.get('p10'))}, worst "
+      f"{pct(pu.get('min'))}. Labelled demographic groups differ by ≤ 2.2 pp; the lower 'unlabelled' rows are "
+      "hands whose annotation lacks meta-data (often harder, smaller hands), not a demographic group.",
+      "The spread between users (10th percentile ≈ 87 %) is larger than between demographic groups: some people "
+      "simply perform gestures differently, which is why a short personal calibration (Future Work) would help."])
+FIGURE("results/gesture/fig_fairness.png", "Accuracy by gender, age and race annotation, and the distribution of "
+       "per-user accuracy.", 15)
+H2("Robustness to noisy, rotated and occluded hands")
+rb = ROB.get("results", {})
+conds = ["clean", "jitter_0.05", "jitter_0.1", "rotate_15deg", "rotate_30deg", "rotate_45deg", "occlude_index",
+         "occlude_thumb"]
+if rb:
+    TABLE([["Model"] + [c.replace("_", " ") for c in conds]] +
+          [[PRETTY.get(m, m)] + [f"{rb[m].get(c, 0):.3f}" for c in conds] for m in rb],
+          [3.6] + [1.6] * len(conds))
+SIMPLE("If the hand is tilted by 30°, the tree models (XGBoost, LightGBM) drop to about 77–79 % while the neural "
+       "models trained with rotation augmentation stay near 90 %. Tilt is common with a head-worn camera, so this "
+       "matters more than the 0.2 % accuracy difference on clean data. Hiding a finger (occlusion) hurts every model.")
+TECH(f"{ROB.get('n', 0):,} test hands; perturbations applied to raw landmarks before normalisation. "
+     f"{ROB.get('note', '')}")
+FIGURE("results/gesture/fig_robustness.png", "Accuracy under landmark jitter, in-plane rotation and finger occlusion.", 15)
+H2("Synthetic sanity check (not a result)")
+NOTE("Before using real data, every model was run on a tiny synthetic set of template hands (results/"
+     "synthetic_sanity_check). It only proves the code can learn: majority " +
+     pct(SYN.get("majority", {}).get("test", {}).get("accuracy")) + ", XGBoost " + pct(SYN.get("xgboost", {}).get("test", {}).get("accuracy")) +
+     ", MLP " + pct(SYN.get("mlp", {}).get("test", {}).get("accuracy")) + ", Transformer " +
+     pct(SYN.get("transformer", {}).get("test", {}).get("accuracy")) + " (10 epochs, very small data). These numbers say nothing "
+     "about real performance and are never used in comparisons.", "Synthetic data")
+
+# ================================================================== 8. Ablations
+H1("Results II: Ablations and Learning Curve")
+SIMPLE("An ablation is 'take one part away and see what breaks'. We removed groups of features, trained with less "
+       "data, and switched augmentation off. These tell us which design choices actually matter.")
+NOTE("Ablations use a class-balanced 1,000-hands-per-class subset of the test users (34,000 hands) to keep CPU time "
+     "bounded, so their absolute numbers differ slightly from the full-test table.", "Evaluation subset")
+fe = ABL.get("features", {})
+if fe:
+    H2("Which features matter? (XGBoost, 2,000 hands per class)")
+    TABLE([["Feature set", "# features", "Accuracy", "Macro-F1"]] +
+          [[k, v["n_features"], f3(v["accuracy"]), f3(v["macro_f1"])] for k, v in fe.items()], [6.5, 2.5, 2.5, 2.5])
+    TECH("Coordinates alone already reach ≈ 95 %; the hand-crafted geometry adds ≈ 0.5 pp on top, and geometry alone "
+         "(23 numbers) is ≈ 3 pp worse. Angles and distances help a little; the palm normal adds almost nothing in "
+         "2-D mode (its z component is zero), which is expected.")
+le = ABL.get("learning", {})
+if le:
+    H2("How much data is enough?")
+    ns = sorted({int(k.split("@")[1]) for k in le})
+    ms = [m for m in ["xgboost", "mlp", "transformer"] if any(k.startswith(m + "@") for k in le)]
+    TABLE([["Hands / class"] + [PRETTY[m] for m in ms]] +
+          [[f"{n:,}"] + [f3(le.get(f"{m}@{n}", {}).get("accuracy")) for m in ms] for n in ns], [3] + [4] * len(ms))
+    SIMPLE("Even 100 examples of each gesture give about 93 %; going to thousands adds 2–3 points. Gains flatten out, "
+           "which supports our CPU-budget decision to train on 6,000 per class instead of all ~29,000.")
+au = ABL.get("augmentation", {})
+if au:
+    H2("Does augmentation help?")
+    TABLE([["Model (1,000 hands/class)", "Accuracy", "Macro-F1"]] +
+          [[k.replace("@1000_", " · "), f3(v["accuracy"]), f3(v["macro_f1"])] for k, v in au.items()], [6, 3, 3])
+    TECH("Clean-data accuracy changes little with augmentation; its value shows in the robustness table "
+         "(rotation), because augmentation teaches tilt-invariance the test set rarely asks for.")
+FIGURE("results/ablation/fig_ablation.png", "Feature-group ablation, learning curve and augmentation effect.", 15.5)
+
+# ================================================================== 9. Speech and scene
+H1("Results III: Speech-to-Text and Scene Understanding")
+H2("How Whisper turns sound into text")
+SIMPLE("Whisper listens to sound the way you read a sheet of music: it first draws a picture of the sound (which "
+       "pitches are loud at each moment), then a Transformer 'reads' that picture and writes the words. Bigger "
+       "Whisper models make fewer mistakes but are slower.")
+TECH(["Audio (16 kHz) → 80-bin log-Mel spectrogram (25 ms window, 10 ms hop) → Transformer encoder → "
+      "autoregressive text decoder. English-only checkpoints (tiny.en, base.en, small.en) and the multilingual "
+      "large-v3-turbo were compared; decoding is greedy, fp32 on CPU.",
+      "Word error rate after Whisper's English text normaliser:"])
+EQ("WER = (S + D + I) / N")
+TECH("S, D, I = substituted, deleted, inserted words; N = words in the reference. Real-time factor RTF = "
+     "processing time / audio duration (< 1 means faster than real time).")
+sd = SP.get("_data", {})
+srow = [["Model", "Params (M)", "WER clean", "WER babble 5 dB", "WER white 10 dB", "RTF (clean)"]]
+for m in ["tiny.en", "base.en", "small.en", "turbo"]:
+    if m in SP:
+        x = SP[m]
+        srow.append([m, f"{x['params_M']:.0f}", pct(x["clean"]["wer"]), pct(x.get("babble5", {}).get("wer")),
+                     pct(x.get("white10", {}).get("wer")) if "white10" in x else "not run",
+                     f"{x['clean']['rtf']:.3f}"])
+TABLE(srow, [2.6, 2, 2.2, 3, 3, 2.4])
+TECH([f"Data: {sd.get('dataset', '')}, {sd.get('utterances', 0)} utterances from {sd.get('speakers', 0)} speakers "
+      f"({sd.get('audio_minutes', 0):.0f} min), speaker-stratified sample. Noise: babble = sum of 6 other LibriSpeech "
+      "utterances at 5 dB SNR; white noise at 10 dB SNR. 4 CPU threads.",
+      "VoxWear defaults to <b>base.en</b> (" + pct(SP.get("base.en", {}).get("clean", {}).get("wer")) +
+      " WER clean, 12× faster than real time) and lists small.en as the better choice when a stronger device is "
+      "available: in babble noise it halves the error. Streaming in 3-second chunks (as the live app does) raises "
+      "base.en WER to " + pct(SP.get("base.en", {}).get("clean_3s_chunks", {}).get("wer")) + " because words are cut at "
+      "chunk edges; each chunk is transcribed in " +
+      f"{SP.get('base.en', {}).get('clean_3s_chunks', {}).get('chunk_latency_median_s', 0) * 1e3:.0f} ms (median)."])
+NOTE("Babble (other people talking) is the hardest condition for every model: tiny.en jumps from 6 % to 54 % WER. "
+     "A wearable used in a crowd needs a directional microphone or a bigger model.", "Noise")
+H2("How YOLO describes the scene")
+SIMPLE("YOLO looks at the whole photo once and draws boxes around things it knows (80 everyday object types). "
+       "VoxWear turns the boxes into a sentence such as 'I see a bottle on your right and two people ahead', which "
+       "the agent uses as context.")
+TECH("YOLO26 (Ultralytics, 2025) removes the NMS post-processing step (end-to-end, one box per object) and the DFL "
+     "head, which makes it faster on CPU than YOLO11 at similar accuracy. mAP50-95 = mean over IoU thresholds "
+     "0.50:0.05:0.95 of the area under the precision-recall curve, averaged over classes.")
+vrow = [["Model", "Params (M)", "mAP50", "mAP50-95", "Median ms (CPU)", "Weights MB"]]
+for m in ["yolov8n", "yolo11n", "yolo26n", "yolo26s"]:
+    if m in VI:
+        x = VI[m]
+        vrow.append([m + (" (default)" if m == "yolo26n" else ""), f"{x['params_M']:.1f}", f3(x["mAP50"]),
+                     f3(x["mAP50_95"]), f"{x['latency_ms_median']:.1f}", f"{x['weights_mb']:.1f}"])
+TABLE(vrow, [3.4, 2.2, 2, 2.2, 3, 2.4])
+NOTE("coco128 is 128 images taken from COCO <i>train2017</i>, which these models were trained on, so these mAP values "
+     "are optimistic and only good for <b>comparing</b> models. The COCO val2017 server only offers plain HTTP, which "
+     "this sandbox's proxy does not allow. YOLO26n is the default: ≈ 1.6× faster than YOLOv8n with higher mAP; "
+     "YOLO26s is the accuracy option.", "Caveat")
+sc = os.path.join(ROOT, "results/vision/scene_descriptions.txt")
+if os.path.exists(sc):
+    P("Example scene descriptions produced by YOLO26n on coco128 images:")
+    CODE("\n".join(open(sc).read().splitlines()[:8]))
+
+# ================================================================== 10. Real photos, night, on-device
+H1("Results IV: Real Photos, Night Mode and On-Device Speed")
+SIMPLE("The previous results start from hand dots that HaGRID already provides. Here we test the <b>whole</b> chain "
+       "on real photos: our own MediaPipe run finds the hand, then our classifier names the gesture. We also darken "
+       "the photos to imitate night, and time every step on a single CPU core, like a small wearable computer.")
+ed = E2E.get("_data", {})
+erow = [["Condition", "Hand found", "Correct when found", "End-to-end correct"]]
+names = {"fpv_crop": "Close-up crop (wearable-like)", "full_frame": "Full photo", "night_vision": "Original "
+         "'night-vision' (negative) image", "low_light": "Simulated low light", "low_light_enh": "Low light + VoxWear "
+         "night mode"}
+for k, n in names.items():
+    if k in E2E:
+        x = E2E[k]
+        erow.append([n, pct(x["detection_rate"]), pct(x["accuracy_when_detected"]), pct(x["end_to_end_accuracy"])])
+TABLE(erow, [6, 2.8, 3.4, 3.4])
+ll, le2 = E2E.get("low_light", {}).get("heldout_half", {}), E2E.get("low_light_enh", {}).get("heldout_half", {})
+TECH([f"{ed.get('images', 0)} real HaGRID <b>test-split</b> photos ({ed.get('hands', 0)} hands, all 34 classes), "
+      "extracted with HTTP range requests from the 40 GB archives; classifier: " + ed.get("classifier", "") + ".",
+      "Low light = gamma 1.6, gain 0.15, Gaussian sensor noise σ = 6. Night mode = bilateral filter (d = 7) to remove "
+      "noise, then gain to mean brightness 110 (max 12×). It was chosen among 6 variants on the even-indexed photos; "
+      f"on the untouched odd-indexed half it raises detection from {pct(ll.get('detection_rate'))} to "
+      f"{pct(le2.get('detection_rate'))} and end-to-end accuracy from {pct(ll.get('end_to_end_accuracy'))} to "
+      f"{pct(le2.get('end_to_end_accuracy'))}."])
+NOTE("The original VoxWear 'night-vision' modality was a colour negative. MediaPipe was trained on normal photos and "
+     "finds almost no hands in negatives (" + pct(E2E.get("night_vision", {}).get("detection_rate")) + "), so the "
+     "rebuilt system uses denoise + brighten instead. Plain brightening without denoising made detection <i>worse</i> "
+     "because it amplifies sensor noise.", "Finding")
+FIGURE("results/end_to_end/examples.png", "Real test photos: MediaPipe landmarks and predicted gesture under each "
+       "condition.", 16)
+H2("On-device speed (1 CPU thread)")
+cl = OD.get("classifiers", {})
+if cl:
+    TABLE([["Classifier", "Median ms", "p95 ms", "Size MB", "Acc. (20 k subset)"]] +
+          [[PRETTY.get(m, m), f"{v['latency_ms']:.2f}", f"{v['latency_p95_ms']:.2f}", f"{v['size_mb']:.2f}",
+            f3(v["accuracy_subset"])] for m, v in sorted(cl.items(), key=lambda kv: kv[1]["latency_ms"])],
+          [4.5, 2.4, 2.4, 2.4, 3.2])
+ox = OD.get("onnx", {})
+if ox:
+    H2("ONNX export and INT8 quantisation")
+    TABLE([["Model", "Median ms", "Size MB", "Acc. (subset)"]] +
+          [[k.replace("_", " "), f"{v['latency_ms']:.3f}", f"{v['size_mb']:.2f}", f3(v["accuracy_subset"])]
+           for k, v in ox.items()], [5, 3, 3, 3])
+    TECH("Dynamic INT8 quantisation stores Linear weights as 8-bit integers with one scale per tensor and quantises "
+         "activations on the fly: q = round(x / s) + z. It shrinks the model about 3–4× with a negligible accuracy change.")
+mp, pf, lb = OD.get("mediapipe_hand_landmarker", {}), OD.get("pipeline_frame", {}), OD.get("latency_budget", {})
+if mp:
+    TECH([f"MediaPipe HandLandmarker on a 480×480 crop: {mp.get('latency_ms', 0):.1f} ms median "
+          f"(model {mp.get('model_mb', 0):.1f} MB). Full frame → gesture pipeline with the {pf.get('model', '')}: "
+          f"{pf.get('latency_ms', 0):.1f} ms ≈ <b>{pf.get('fps', 0):.0f} FPS</b> on one core. Offline agent reply: "
+          f"{OD.get('agent_offline_ms', 0):.3f} ms.",
+          f"Gesture → speech budget ≈ {lb.get('gesture_to_speech_total_ms', 0):.0f} ms (dominated by the 5-frame "
+          f"smoothing window and TTS start-up); speech → text ≈ {lb.get('speech_to_text_total_ms', 0) / 1000:.1f} s "
+          "(3 s buffer + Whisper base.en)."])
+FIGURE("results/ondevice/fig_latency.png", "Left: classifier latency (log scale). Right: gesture-to-speech latency "
+       "budget.", 15.5)
+
+# ================================================================== 11. Agent + demo
+H1("The Agent and an End-to-End Conversation")
+SIMPLE("The agent is the 'brain' that turns a recognised gesture, heard speech and what the camera sees into one "
+       "helpful sentence. It remembers the last few turns, so 'yes' after 'Do you want water?' means something. By "
+       "default it works fully offline with clear rules; if a local (Ollama) or cloud LLM is configured it is used "
+       "instead, and if that fails the offline rules take over, so VoxWear never goes silent.")
+TECH(["States: IDLE → PROCESSING → RESPONDING. Memory: last 6 turns plus the latest scene description.",
+      "Offline reasoner rules: (1) intent phrase from the gesture table; (2) drink request + bottle/cup in scene → "
+      "'There is a bottle on your right.'; (3) medical-alert intents are flagged urgent and repeated; (4) yes/no "
+      "gestures answer the last question asked by the other person; (5) output limited to 2 sentences.",
+      "LLM backends: <font face='DVM'>ollama:&lt;model&gt;</font> (local, private) or "
+      "<font face='DVM'>openai:&lt;model&gt;</font>; same prompt, same 2-sentence post-processing; any error falls "
+      "back to offline."])
+demo = os.path.join(ROOT, "results/demo/conversation.txt")
+if os.path.exists(demo):
+    P("Scripted conversation built from <b>real</b> inputs (HaGRID test photos → MediaPipe → classifier, LibriSpeech "
+      "audio → Whisper, coco128 photo → YOLO26n), produced by <font face='DVM'>python scripts/demo.py "
+      "--conversation</font>:")
+    CODE("\n".join(open(demo).read().splitlines()[:40]))
+
+# ================================================================== 12. Original vs rebuilt
+H1("Results Reported in the Original Project")
+SIMPLE("The first version of VoxWear reported its numbers on a private dataset that no longer exists. We cannot "
+       "check them, so we list them separately and never mix them with what we measured.")
+TABLE([["Metric", "Original README (not reproducible)", "Rebuilt, measured here"],
+       ["Gesture accuracy / F1", "88–93 % / 0.87–0.92 (private FPV set, random split)",
+        f"{pct(BR.get('accuracy'))} / {f3(BR.get('macro_f1'))} (HaGRIDv2, unseen people, 34 classes)"],
+       ["Speed", "20–30 FPS", f"{pf.get('fps', 0):.0f} FPS full pipeline on 1 CPU core" if pf else "see Ch. 10"],
+       ["Whisper base WER", "< 5 % clear speech", pct(SP.get("base.en", {}).get("clean", {}).get("wer")) +
+        " LibriSpeech test-clean"],
+       ["YOLO", "YOLOv8n mAP@0.5 85–90 %", f"YOLO26n mAP50 {f3(VI.get('yolo26n', {}).get('mAP50'))} on coco128 "
+        "(optimistic)"],
+       ["End-to-end latency", "2–5 s with an API LLM",
+        f"≈ {lb.get('gesture_to_speech_total_ms', 0):.0f} ms gesture → speech, offline agent" if lb else "see Ch. 10"]],
+      [3.6, 5.8, 7])
+NOTE("The original split was random (frames of the same person in train and test), which inflates accuracy. The "
+     "rebuilt evaluation is person-disjoint and much larger, so it is a stricter test.", "Why they differ")
+
+# ================================================================== 13. Discussion
+H1("Discussion, Limitations and Future Work")
+H2("What we learned")
+BUL([f"The 21 MediaPipe landmarks carry nearly all the information: every learned model lands within 1.5 pp "
+     f"({pct(r('logreg', 'accuracy'))}–{pct(BR.get('accuracy'))}).",
+     "The neural models are much smaller and far more tolerant of tilted hands than trees; the original XGBoost is "
+     "still an excellent, well-calibrated baseline.",
+     "Calibration plus a 0.7 threshold lets VoxWear stay quiet when unsure: ≈ 97 % of hands answered at ≈ 97 % accuracy.",
+     "In the full chain the weakest link is <b>finding</b> the hand in the dark, not classifying it; denoise-then-"
+     "brighten roughly doubles detection in low light.",
+     "Speech recognition is accurate in quiet rooms but degrades sharply with background talkers."])
+H2("Limitations")
+BUL(["HaGRID photos are taken by a phone held in front of the user, not from glasses; the first-person viewpoint "
+     "is approximated by close-up crops. A true egocentric set (e.g. EgoNRG, EgoGesture) was not downloadable here.",
+     "2-D landmarks only (HaGRID has no z); depth-dependent pairs such as thumb_index / thumb_index2 stay confused.",
+     "Static gestures only; sign-language sentences need temporal models and sign-language data.",
+     "CPU budget: 6,000 hands per class and 15 epochs; the learning curve suggests small further gains.",
+     "Vision mAP on coco128 is optimistic; latency is measured on a cloud CPU, not on real glasses hardware.",
+     "Low light is simulated; real night images have different noise."])
+H2("Future work")
+BUL(["Evaluate and fine-tune on an egocentric gesture dataset (EgoNRG / EgoGesture) and on recordings from real "
+     "smart-glasses.", "Dynamic gestures with a temporal Transformer over landmark sequences; Indian Sign Language.",
+     "Few-shot personalisation (a minute of a new user's gestures) to lift the worst users.",
+     "Speech enhancement or a beam-forming microphone for noisy places; streaming Whisper with overlap.",
+     "Port to an edge board (Raspberry Pi 5 / Jetson) with the INT8 ONNX models and measure power."])
+
+# ================================================================== closing chapters
+from guide_tail import add_tail  # noqa: E402
+
+add_tail(globals(), B, pct(BR.get("accuracy")), pct(XG.get("accuracy")))
+
+
+# ================================================================== document template
+class Doc(BaseDocTemplate):
+    def __init__(self, fn):
+        super().__init__(fn, pagesize=A4, leftMargin=2.2 * cm, rightMargin=2.2 * cm, topMargin=2 * cm,
+                         bottomMargin=2 * cm, title="VoxWear — Complete Project Guide",
+                         author="VoxWear team, Amrita Vishwa Vidyapeetham")
+        frame = Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="f")
+        self.addPageTemplates([PageTemplate("p", [frame], onPage=self.footer)])
+
+    @staticmethod
+    def footer(canvas, doc):
+        if doc.page == 1:
+            return
+        canvas.saveState()
+        canvas.setFont("DV", 8)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(2.2 * cm, 1.2 * cm, "VoxWear — Complete Project Guide")
+        canvas.drawRightString(A4[0] - 2.2 * cm, 1.2 * cm, f"{doc.page}")
+        canvas.restoreState()
+
+    def afterFlowable(self, flowable):
+        if hasattr(flowable, "_toc"):
+            self.notify("TOCEntry", (0, flowable._toc, self.page))
+
+
+if __name__ == "__main__":
+    Doc(OUT).multiBuild(story)
+    print("wrote", OUT)
