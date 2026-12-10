@@ -1,139 +1,133 @@
 # VoxWear: A Bidirectional Gesture–Speech Communication Assistant Using Agentic AI
 
-**A wearable-perspective assistant that turns hand gestures into natural speech and speech into text. An agentic LLM core adds context: it remembers the conversation and sees the surroundings through YOLOv8. A custom Front-Person-View (FPV) gesture dataset with day and night-vision modalities is included.**
+**A wearable-perspective assistant that turns hand gestures into natural speech and nearby speech into text. An agentic core adds context: it remembers the conversation and sees the surroundings through YOLO object detection. Every learned component is trained and evaluated on real public data with a person-disjoint test set.**
+
+> Status: the pipeline, code and tests are complete and the gesture models are trained on real data. The speech, vision, real-photo, on-device and ablation benchmarks are still running; this README, `REPORT.md` and `docs/Project_Guide.pdf` will be updated with their final numbers.
 
 ---
 
 ## Problem
 
-- **466 million** people worldwide have disabling hearing loss (WHO), and around **70 million** have speech or voice disorders
+- **466 million** people worldwide have disabling hearing loss (WHO), and tens of millions have speech or voice disorders
 - Voice communication is impossible on noisy industrial floors (90+ dB)
-- Language barriers exist in healthcare and service settings
+- Existing systems: third-person-view data only, poor low-light performance, no context-aware reasoning, one direction only
 
-**Gaps in existing systems:** third-person-view datasets only · poor low-light performance · no context-aware AI · no **bidirectional** communication
+## Solution
 
-## Solution Overview
-
-1. **Gesture → speech:** hand gestures are converted to natural language and spoken aloud
-2. **Speech → text:** real-time transcription with Whisper
-3. **Agentic AI:** context-aware, multi-turn responses with memory and reasoning
-4. **FPV dataset:** a first-person (wearable camera) gesture dataset
-5. **Day/night vision:** dual modality (RGB + negative / night-vision images) for round-the-clock use
-6. **Environment awareness:** YOLOv8 object detection supplies context
+1. **Gesture → speech**: MediaPipe hand landmarks → gesture classifier → intent → agent → spoken sentence
+2. **Speech → text**: Whisper transcribes people nearby for the wearer
+3. **Agentic AI**: 10-turn memory + intent + scene reasoning; runs fully offline, optional local (Ollama) or API LLM
+4. **Environment awareness**: YOLO26n scene description every 5 s
+5. **Day / night**: measured night mode (denoise + auto gain) for dark scenes
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Input
-        W[Webcam · FPV view]
-        M[Microphone]
-    end
-    W --> MP[MediaPipe Hands<br/>21 landmarks]
-    MP --> FE[Feature extraction<br/>86-d vector]
-    FE --> XG[XGBoost classifier<br/>50+ gestures]
-    W --> YO[YOLOv8-nano<br/>80 COCO classes]
-    M --> WH[Whisper STT]
-    XG --> AG
+    W[FPV camera · 30 fps] --> NM[Night mode<br/>denoise + gain, auto when dark]
+    NM --> MP[MediaPipe Tasks HandLandmarker<br/>21 landmarks]
+    MP --> CL[Landmark Transformer / XGBoost<br/>34 gestures]
+    CL --> TH[Calibrated conf ≥ 0.7<br/>5-frame smoothing + debounce]
+    NM --> YO[YOLO26n · scene every 5 s]
+    M[Microphone 16 kHz] --> VAD[Energy VAD · 3 s buffers] --> WH[Whisper base.en]
+    TH --> AG
     WH --> AG
     YO --> AG
-    subgraph AG[Agentic AI core]
-        direction TB
-        MEM[Context memory<br/>last 10 turns] --> INT[Intent understanding]
-        INT --> COT[Chain-of-thought reasoning]
-        COT --> LLM[LLM · LLaMA 3.2 3B / Gemma 2B / GPT-4o-mini]
+    subgraph AG[Agentic core]
+        MEM[Memory · 10 turns] --> INT[Intent + scene reasoning]
+        INT --> LLM[offline reasoner · Ollama · OpenAI-compatible]
         LLM --> POST[Safety · politeness · brevity]
     end
-    AG --> TTS[Text-to-speech<br/>pyttsx3 / Coqui]
-    AG --> UI[Tkinter UI · conversation log]
+    AG --> TTS[TTS · speaks for the wearer]
+    AG --> UI[Display · text for the wearer]
 ```
 
-### Multi-threaded runtime
+## Data (all real, all public)
 
-| Thread | Work |
-|---|---|
-| Main | Video display and coordination |
-| 1. Gesture | Capture at 30 FPS, MediaPipe, XGBoost, confidence filter (> 0.7), queue to agent |
-| 2. Speech | Continuous audio, 3-second buffers, Whisper, normalise, queue to agent |
-| 3. Agent | Read the queues, retrieve memory and context, LLM, queue to output |
-| 4. TTS | Synthesise and play the response, update the UI |
-| 5. Environment | YOLOv8 every 5 seconds, scene description into the context buffer |
-
-States: `IDLE → LISTENING → PROCESSING → RESPONDING → IDLE`
-
-## VoxWear-FPV Dataset
-
-| Property | Value |
-|---|---|
-| Perspective | Front Person View (wearable camera at eye level, 1–3 ft from the hands) |
-| Classes | 50+ gestures in 6 categories: basic communication, needs and requests, emotions, directions and actions, questions, numbers 0–10 |
-| Samples | 200–500 per gesture |
-| Modalities | **Normal RGB** and **negative / night vision** (bitwise NOT, green tint, contrast boost) |
-| Augmentation | Brightness ±30%, contrast, rotation ±5°, Gaussian blur, noise |
-| Metadata | Gesture name, timestamp, lighting condition, handedness |
-| Quality control | MediaPipe detection validation, landmark confidence checks, class balancing |
-
-## Gesture Recognition Pipeline
-
-1. **Hand detection (MediaPipe):** 21 landmarks × (x, y, z) = 63 raw features · 20–50 ms
-2. **Feature extraction:** wrist-centred, scale-normalised coordinates (63) + inter-landmark distances (15) + finger bend angles (5) + palm orientation (3) = **86 features** · < 5 ms
-3. **Classification (XGBoost):** gesture class with a confidence threshold of 0.7 · 10–30 ms
-4. **Intent mapping:** for example `hello` → `greeting` · < 1 ms
-
-### Example interaction
-
-> **Input:** gesture `water` + environment *"I see a bottle on the table"*
-> **Agent:** intent `drink_request` → bottle visible nearby → offer help with location
-> **Response:** *"There's a water bottle on the table to your right. Would you like help reaching it?"*
-
-## Performance
-
-| Component | Metric | Value |
+| Component | Dataset | Use |
 |---|---|---|
-| Gesture recognition | Test accuracy | 88–93% |
-| | F1 score | 0.87–0.92 |
-| | Real-time FPS | 20–30 |
-| Speech recognition (Whisper base) | WER, clear speech | < 5% |
-| Object detection (YOLOv8n) | mAP@0.5 | 85–90% |
-| End-to-end | Gesture → speech | 2–3 s (API backend) |
-| | Speech → response | 3–5 s (API backend) |
+| Gestures | **HaGRIDv2** (1,086,158 images; 1,308,352 hands with MediaPipe landmarks; 64,156 people; 34 classes) | Train / validate / test, **split by person** |
+| Real pixels | ~270 HaGRIDv2 test-split photos (pulled from the remote zips with HTTP range requests) | End-to-end + day/night check |
+| Speech | LibriSpeech test-clean | Whisper WER, clean and noisy |
+| Scene | Ultralytics coco128 (COCO images) | YOLOv8n vs YOLO11n vs YOLO26n |
 
-## Use Cases
+Why HaGRIDv2: the original VoxWear-FPV recordings are lost; HaGRIDv2 is the largest public hand-gesture set, is captured with phone cameras close to the hand (near a wearable view), ships MediaPipe landmarks (exactly VoxWear's classifier input), and has a person-level split. HaGRID landmarks are 2-D, so VoxWear runs in "2-D mode" (z = 0 in training and at run time).
 
-- **Healthcare:** speech-impaired patients (for example after a tracheostomy) gesture "pain", "water" or "help" to nurses
-- **Industrial:** gesture commands on noisy factory floors
-- **Accessibility:** a simple sign vocabulary for non-verbal children
-- **Service and retail:** multilingual customer support
-- **Smart home:** hands-free control from smart-glasses cameras
+## Gesture results so far (34 classes, 201,119 test hands from 4,105 people never seen in training)
 
-## Project Structure
+| Model | Accuracy | Macro-F1 | Size |
+|---|---|---|---|
+| Majority class (chance) | 0.0245 | 0.0014 | – |
+| Logistic regression (86-d) | 0.9389 | 0.9440 | 0.01 MB |
+| Random forest (86-d) | 0.9474 | 0.9510 | 58 MB |
+| LightGBM (86-d) | 0.9495 | 0.9538 | 6.6 MB |
+| **XGBoost (86-d, original VoxWear design)** | **0.9520** | **0.9560** | 8.2 MB |
+| MLP / hand-graph GCN / Landmark Transformer | training (Transformer validation accuracy 0.953 after 4 of 15 epochs) | | |
+
+Training uses 6,000 hands per class (204,000 hands, 28,170 people) as a documented CPU budget reduction; the test set is the full HaGRID test split.
+
+Real-photo check (preliminary): MediaPipe Tasks + classifier reaches ~91 % end-to-end on close-up (FPV-like) crops of test-split photos. The original "negative / night-vision" image makes MediaPipe miss almost every hand; denoising before brightening (bilateral filter + auto gain) is what restores detection in dark scenes.
+
+## Results reported in the original project
+
+The original README listed: gesture test accuracy 88–93 %, F1 0.87–0.92, 20–30 FPS, Whisper base WER < 5 % on clear speech, YOLOv8n mAP@0.5 85–90 %, 2–5 s end-to-end with an API LLM. Those numbers came from a private FPV dataset with a random (not person-disjoint) split and cannot be reproduced; the rebuilt numbers above and in `REPORT.md` are measured here on public data.
+
+## Project structure
 
 ```
-VoxWear/
-├── voxwear/
-│   ├── gesture.py          # MediaPipe landmarks -> 86-d features -> XGBoost
-│   ├── speech.py           # Whisper STT + pyttsx3 TTS
-│   ├── environment.py      # YOLOv8 scene description
-│   └── agent.py            # memory + intent + LLM response generation
-├── collect_dataset.py      # FPV dataset recorder (RGB + night-vision + metadata)
-├── train_gesture.py        # train the XGBoost gesture classifier
-├── main.py                 # multi-threaded real-time assistant
-└── requirements.txt
+├── main.py                      # live multi-threaded assistant (webcam + mic + TTS)
+├── src/voxwear/
+│   ├── features.py              # 86-d landmark features, normalisation, augmentation
+│   ├── data.py                  # HaGRID loader, person-disjoint splits, synthetic sanity set
+│   ├── models.py                # MLP, hand-graph GCN, Landmark Transformer
+│   ├── train.py                 # training loops, temperature calibration, model bundles
+│   ├── metrics.py               # accuracy, macro-F1, ECE, selective accuracy
+│   ├── gesture.py               # MediaPipe Tasks tracker + predictor + recogniser
+│   ├── intents.py               # gesture -> intent -> sentence
+│   ├── agent.py                 # memory + offline reasoner / Ollama / OpenAI with fallback
+│   ├── speech.py                # Whisper STT (VAD, hallucination filter) + TTS
+│   ├── environment.py           # YOLO26n scene description
+│   ├── nightvision.py           # night-vision modality, low-light, night mode
+│   └── pipeline.py              # frame -> sentence with per-stage timing
+├── scripts/
+│   ├── download_data.py         # resumable downloads (HaGRID, LibriSpeech, coco128, photo subset)
+│   ├── preprocess_hagrid.py     # annotation JSON -> landmark arrays
+│   ├── train_gesture.py         # train + evaluate any model (HaGRID / synthetic / own recordings)
+│   ├── analyze_gesture.py       # tables, confusion, calibration, fairness, robustness
+│   ├── run_ablation.py          # feature groups, learning curve, augmentation
+│   ├── eval_speech.py           # Whisper tiny/base/small/turbo on LibriSpeech
+│   ├── eval_vision.py           # YOLOv8n / YOLO11n / YOLO26n
+│   ├── eval_images.py           # real photos -> MediaPipe -> classifier, day/night
+│   ├── benchmark_ondevice.py    # latency, size, ONNX INT8, latency budget
+│   ├── demo.py                  # headless demo on real data
+│   ├── collect_dataset.py       # record your own FPV gestures (RGB + night vision)
+│   ├── make_figures.py
+│   └── run_all_experiments.sh   # reproduces every number
+├── tests/                       # pytest (28 tests)
+├── models/                      # small trained models + MediaPipe hand model
+├── results/                     # metrics.json / reports / figures per experiment
+└── docs/                        # figures + Project_Guide.pdf (builder: build_guide_pdf.py)
 ```
 
-## Getting Started
+## Getting started
 
 ```bash
 pip install -r requirements.txt
-python collect_dataset.py --gesture hello --samples 200     # repeat per gesture
-python train_gesture.py --data dataset
-export OPENAI_API_KEY=...        # or run a local model with Ollama: --llm ollama:llama3.2:3b
-python main.py
+python scripts/download_data.py --hagrid --librispeech --coco128
+python scripts/preprocess_hagrid.py
+python scripts/train_gesture.py --models all
+python scripts/analyze_gesture.py
+python scripts/demo.py --conversation          # headless demo on real data
+python main.py                                 # live: webcam + microphone
+python main.py --llm ollama:qwen3:4b           # optional local LLM
+pytest -q
 ```
 
-## Tech Stack
+`bash scripts/run_all_experiments.sh` reproduces every result. Record your own wearable gestures with `python scripts/collect_dataset.py --gesture hello` and train on them with `python scripts/train_gesture.py --data custom --custom-dir dataset`.
 
-MediaPipe · XGBoost · OpenCV · OpenAI Whisper · YOLOv8 (Ultralytics) · LLaMA 3.2 / Gemma / GPT-4o-mini · pyttsx3 / Coqui TTS · FastAPI · Tkinter · Python 3.9–3.11
+## Tech stack
+
+MediaPipe Tasks · PyTorch · XGBoost · LightGBM · scikit-learn · OpenAI Whisper · Ultralytics YOLO26 · ONNX Runtime · OpenCV · pyttsx3 / espeak-ng · Ollama / OpenAI-compatible LLMs (optional)
 
 ## Team
 
