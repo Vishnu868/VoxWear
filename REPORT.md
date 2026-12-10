@@ -193,7 +193,7 @@ computed over 15 bins.
 - Results are reported on the untouched odd-indexed half.
 - The original night-vision modality (a colour negative) is kept for recording, but it is not used for detection.
 
-**Agent.** States IDLE → PROCESSING → RESPONDING; memory of the last 6 turns plus the scene.
+**Agent.** States IDLE → PROCESSING → RESPONDING; memory of the last 10 messages (5 exchanges) plus the scene.
 
 - **Offline reasoner (default).** Phrase table; object-aware requests; urgent repetition; yes/no answers to the last question. Output is capped at 2 sentences.
 - **Optional LLMs.** `ollama:<model>` or `openai:<model>`, with automatic fallback to the offline reasoner.

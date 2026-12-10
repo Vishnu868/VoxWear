@@ -235,7 +235,7 @@ SIMPLE(["Imagine a person who cannot speak, for example a patient after a trache
 TECH(["Two directions: <b>gesture → speech</b> (MediaPipe Tasks HandLandmarker → 21 landmarks → gesture classifier → "
       "calibrated confidence ≥ 0.7 + temporal smoothing → intent → agent → TTS) and <b>speech → text</b> "
       "(16 kHz audio → energy VAD → 3 s buffers → Whisper → agent → display). A YOLO26n detector refreshes a "
-      "scene description every 5 s; the agent keeps a 10-turn memory.",
+      "scene description every 5 s; the agent keeps a 10-message (5-exchange) memory.",
       "This rebuild trains and evaluates every learned component on <b>real public data</b>: HaGRIDv2 for gestures "
       f"({DS.get('hands', 0):,} annotated hands from {DS.get('users', 0):,} people), LibriSpeech for speech and COCO "
       "images for the detector, with a strict person-disjoint test split."])
@@ -647,7 +647,7 @@ SIMPLE("The agent is the 'brain' that turns a recognised gesture, heard speech a
        "helpful sentence. It remembers the last few turns, so 'yes' after 'Do you want water?' means something. By "
        "default it works fully offline with clear rules; if a local (Ollama) or cloud LLM is configured it is used "
        "instead, and if that fails the offline rules take over, so VoxWear never goes silent.")
-TECH(["States: IDLE → PROCESSING → RESPONDING. Memory: last 6 turns plus the latest scene description.",
+TECH(["States: IDLE → PROCESSING → RESPONDING. Memory: last 10 messages (5 exchanges) plus the latest scene description.",
       "Offline reasoner rules: (1) intent phrase from the gesture table; (2) drink request + bottle/cup in scene → "
       "'There is a bottle on your right.'; (3) medical-alert intents are flagged urgent and repeated; (4) yes/no "
       "gestures answer the last question asked by the other person; (5) output limited to 2 sentences.",

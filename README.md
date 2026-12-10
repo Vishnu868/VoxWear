@@ -2,7 +2,7 @@
 
 **A wearable-perspective assistant that turns hand gestures into natural speech and nearby speech into text. An agentic core adds context: it remembers the conversation and sees the surroundings through YOLO object detection. Every learned component is trained and evaluated on real public data with a person-disjoint test set.**
 
-> Status: the pipeline, code and tests are complete and the gesture models are trained on real data. The speech, vision, real-photo, on-device and ablation benchmarks are still running; this README, `REPORT.md` and `docs/Project_Guide.pdf` will be updated with their final numbers.
+> All numbers below were measured in this rebuild on real public data. Full write-up: [`REPORT.md`](REPORT.md) · complete guide with simple explanations, viva Q&A and glossary: [`docs/Project_Guide.pdf`](docs/Project_Guide.pdf).
 
 ---
 
@@ -16,7 +16,7 @@
 
 1. **Gesture → speech**: MediaPipe hand landmarks → gesture classifier → intent → agent → spoken sentence
 2. **Speech → text**: Whisper transcribes people nearby for the wearer
-3. **Agentic AI**: 10-turn memory + intent + scene reasoning; runs fully offline, optional local (Ollama) or API LLM
+3. **Agentic AI**: 10-message memory + intent + scene reasoning; runs fully offline, optional local (Ollama) or API LLM
 4. **Environment awareness**: YOLO26n scene description every 5 s
 5. **Day / night**: measured night mode (denoise + auto gain) for dark scenes
 
@@ -34,7 +34,7 @@ flowchart TB
     WH --> AG
     YO --> AG
     subgraph AG[Agentic core]
-        MEM[Memory · 10 turns] --> INT[Intent + scene reasoning]
+        MEM[Memory · 10 messages] --> INT[Intent + scene reasoning]
         INT --> LLM[offline reasoner · Ollama · OpenAI-compatible]
         LLM --> POST[Safety · politeness · brevity]
     end
@@ -53,20 +53,57 @@ flowchart TB
 
 Why HaGRIDv2: the original VoxWear-FPV recordings are lost; HaGRIDv2 is the largest public hand-gesture set, is captured with phone cameras close to the hand (near a wearable view), ships MediaPipe landmarks (exactly VoxWear's classifier input), and has a person-level split. HaGRID landmarks are 2-D, so VoxWear runs in "2-D mode" (z = 0 in training and at run time).
 
-## Gesture results so far (34 classes, 201,119 test hands from 4,105 people never seen in training)
+## Results
 
-| Model | Accuracy | Macro-F1 | Size |
+### Gesture recognition (34 classes, 201,119 test hands from 4,105 people never seen in training, chance 2.9 %)
+
+| Model | Accuracy | Macro-F1 | Coverage @0.7 → acc. | 30° tilt | Size |
+|---|---|---|---|---|---|
+| Majority class (chance) | 0.0245 | 0.0014 | – | – | – |
+| Logistic regression (86-d) | 0.9389 | 0.9440 | 92.0 % → 97.2 % | – | 0.01 MB |
+| Random forest (86-d) | 0.9474 | 0.9510 | 92.3 % → 97.8 % | – | 58 MB |
+| LightGBM (86-d) | 0.9495 | 0.9538 | 94.2 % → 97.5 % | 0.767 | 6.6 MB |
+| XGBoost (86-d, original VoxWear design) | 0.9520 | 0.9560 | 94.0 % → 97.8 % | 0.788 | 8.2 MB |
+| MLP | 0.9526 | 0.9567 | 95.8 % → 97.3 % | 0.897 | 0.45 MB |
+| Hand-graph GCN | 0.9525 | 0.9570 | 96.1 % → 97.1 % | 0.900 | 0.25 MB |
+| **Landmark Transformer (best on validation, default)** | **0.9539** | **0.9583** | **96.7 % → 96.9 %** | 0.899 | 1.2 MB |
+
+Coverage @0.7 is the share of hands where calibrated confidence ≥ 0.7, so VoxWear speaks; the arrow gives accuracy on those hands. The 30° tilt column is accuracy on 20 k test hands rotated by 30°. Training uses 6,000 hands per class (204,000 hands, 28,170 people), a documented CPU-budget reduction; the test set is the full HaGRID test split. Accuracy stays within 94–97 % across the gender, age and race annotations.
+
+<p align="center"><img src="results/gesture/fig_model_comparison.png" width="49%"> <img src="results/gesture/fig_robustness.png" width="49%"></p>
+
+### Real photos, end to end (272 HaGRID test photos → MediaPipe → classifier)
+
+| Condition | Hand found | End-to-end correct |
+|---|---|---|
+| Close-up crop (wearable-like) | 97.3 % | **92.1 %** |
+| Full photo | 97.0 % | 90.0 % |
+| Original "night-vision" negative image | 4.3 % | 2.4 % |
+| Simulated low light (held-out half) | 27.0 % | 22.1 % |
+| Low light + VoxWear night mode (held-out half) | **54.6 %** | **46.6 %** |
+
+The original negative image makes MediaPipe miss almost every hand. Denoising before brightening (bilateral filter + auto gain) doubles detection in the dark.
+
+### Speech → text (LibriSpeech test-clean, 150 utterances, 40 speakers)
+
+| Whisper | WER clean | WER babble 5 dB | Real-time factor (CPU) |
 |---|---|---|---|
-| Majority class (chance) | 0.0245 | 0.0014 | – |
-| Logistic regression (86-d) | 0.9389 | 0.9440 | 0.01 MB |
-| Random forest (86-d) | 0.9474 | 0.9510 | 58 MB |
-| LightGBM (86-d) | 0.9495 | 0.9538 | 6.6 MB |
-| **XGBoost (86-d, original VoxWear design)** | **0.9520** | **0.9560** | 8.2 MB |
-| MLP / hand-graph GCN / Landmark Transformer | training (Transformer validation accuracy 0.953 after 4 of 15 epochs) | | |
+| tiny.en | 6.1 % | 54.0 % | 0.04 |
+| **base.en (default)** | **4.7 %** | 37.1 % | 0.08 |
+| small.en | 3.3 % | 17.2 % | 0.22 |
+| large-v3-turbo | 1.8 % | 8.3 % | 0.69 |
 
-Training uses 6,000 hands per class (204,000 hands, 28,170 people) as a documented CPU budget reduction; the test set is the full HaGRID test split.
+### Scene detection (coco128; optimistic, since these images are from COCO train2017)
 
-Real-photo check (preliminary): MediaPipe Tasks + classifier reaches ~91 % end-to-end on close-up (FPV-like) crops of test-split photos. The original "negative / night-vision" image makes MediaPipe miss almost every hand; denoising before brightening (bilateral filter + auto gain) is what restores detection in dark scenes.
+| Model | mAP50-95 | Median CPU latency |
+|---|---|---|
+| YOLOv8n (original) | 0.447 | 45.9 ms |
+| YOLO11n | 0.505 | 39.6 ms |
+| **YOLO26n (default)** | 0.489 | **28.8 ms** |
+| YOLO26s | 0.573 | 74.8 ms |
+
+### On-device (1 CPU thread)
+<!-- ONDEVICE_README -->
 
 ## Results reported in the original project
 
