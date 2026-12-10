@@ -1,0 +1,10 @@
+000000000009.jpg: I see 3 bowls on your right, a broccoli ahead.
+000000000025.jpg: I see a giraffe on your right.
+000000000030.jpg: I see a vase ahead, a potted plant ahead.
+000000000034.jpg: I see a zebra ahead.
+000000000036.jpg: I see a person on your right, an umbrella ahead.
+000000000042.jpg: I see a dog ahead.
+000000000049.jpg: I see 3 people ahead, 2 horses ahead.
+000000000061.jpg: I see 2 elephants ahead, a person ahead.
+000000000064.jpg: I see a car on your left, a clock ahead.
+000000000071.jpg: I see a train ahead.

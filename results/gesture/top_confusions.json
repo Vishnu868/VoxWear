@@ -1,0 +1,45 @@
+{
+  "best": "transformer",
+  "top_confusions": [
+    [
+      0.2598640946953091,
+      "thumb_index2",
+      "thumb_index"
+    ],
+    [
+      0.22497982243744954,
+      "thumb_index",
+      "thumb_index2"
+    ],
+    [
+      0.06768603465851172,
+      "timeout",
+      "holy"
+    ],
+    [
+      0.04288893384584261,
+      "one",
+      "mute"
+    ],
+    [
+      0.029327490308444296,
+      "holy",
+      "timeout"
+    ],
+    [
+      0.023698148219739437,
+      "no_gesture",
+      "hand_heart2"
+    ],
+    [
+      0.022850721108821876,
+      "hand_heart2",
+      "no_gesture"
+    ],
+    [
+      0.01445857656473499,
+      "no_gesture",
+      "timeout"
+    ]
+  ]
+}

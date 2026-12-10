@@ -1,0 +1,61 @@
+{
+  "n": 20000,
+  "results": {
+    "xgboost": {
+      "clean": 0.9511,
+      "jitter_0.02": 0.9471,
+      "jitter_0.05": 0.91745,
+      "jitter_0.1": 0.82945,
+      "rotate_15deg": 0.9227,
+      "rotate_30deg": 0.78835,
+      "rotate_45deg": 0.5785,
+      "occlude_index": 0.6696,
+      "occlude_thumb": 0.7485
+    },
+    "lightgbm": {
+      "clean": 0.94825,
+      "jitter_0.02": 0.94355,
+      "jitter_0.05": 0.9107,
+      "jitter_0.1": 0.80935,
+      "rotate_15deg": 0.91715,
+      "rotate_30deg": 0.7674,
+      "rotate_45deg": 0.5561,
+      "occlude_index": 0.64615,
+      "occlude_thumb": 0.71495
+    },
+    "mlp": {
+      "clean": 0.95055,
+      "jitter_0.02": 0.95015,
+      "jitter_0.05": 0.9425,
+      "jitter_0.1": 0.8968,
+      "rotate_15deg": 0.9432,
+      "rotate_30deg": 0.89675,
+      "rotate_45deg": 0.6796,
+      "occlude_index": 0.6035,
+      "occlude_thumb": 0.73285
+    },
+    "gcn": {
+      "clean": 0.9517,
+      "jitter_0.02": 0.95095,
+      "jitter_0.05": 0.94195,
+      "jitter_0.1": 0.8951,
+      "rotate_15deg": 0.94405,
+      "rotate_30deg": 0.9005,
+      "rotate_45deg": 0.67435,
+      "occlude_index": 0.54655,
+      "occlude_thumb": 0.73575
+    },
+    "transformer": {
+      "clean": 0.95225,
+      "jitter_0.02": 0.95145,
+      "jitter_0.05": 0.9422,
+      "jitter_0.1": 0.8856,
+      "rotate_15deg": 0.94665,
+      "rotate_30deg": 0.89925,
+      "rotate_45deg": 0.6742,
+      "occlude_index": 0.6195,
+      "occlude_thumb": 0.66445
+    }
+  },
+  "note": "jitter sigma is relative to wrist-middle-MCP length"
+}
