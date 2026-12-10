@@ -35,7 +35,7 @@ On real test photos run through the whole chain (camera pixels → MediaPipe →
 - 90.0 % on full photos.
 - 46.6 % in simulated darkness with the new night mode, up from 22.1 % without it (held-out half of the photos). The original "negative image" night-vision mode breaks hand detection (4.3 %).
 
-Whisper base.en reaches 4.7 % WER on LibriSpeech test-clean, at 12× real time on CPU. YOLO26n is 1.6× faster than the original YOLOv8n and more accurate. The whole frame-to-gesture pipeline runs in real time on one CPU core (§7.6).
+Whisper base.en reaches 4.7 % WER on LibriSpeech test-clean, at 12× real time on CPU. YOLO26n is 1.6× faster than the original YOLOv8n and more accurate. The whole frame-to-gesture pipeline runs at about 47 FPS on one CPU core, and a gesture becomes speech in about 0.37 s.
 
 ## 1. Introduction
 
@@ -265,7 +265,45 @@ The neural models lose about 5 pp at 30° tilt, while the tree models lose about
 ![robustness](results/gesture/fig_robustness.png)
 
 ### 7.2 Ablations
-<!-- ABLATION -->
+Ablations are evaluated on a class-balanced subset of the test users, 1,000 hands per class (34,000 hands).
+
+**Feature groups** (XGBoost, 2,000 training hands per class):
+
+| Feature set | # features | Accuracy |
+|---|---|---|
+| all 86 | 86 | 0.957 |
+| coords only | 63 | 0.952 |
+| geometry only (no coords) | 23 | 0.920 |
+| coords + distances | 78 | 0.955 |
+| all - palm_normal | 83 | 0.956 |
+| all - angles | 81 | 0.955 |
+
+- Coordinates alone already reach 95.2 %. The hand-crafted geometry adds about 0.5 pp.
+- Geometry alone is about 3.7 pp worse.
+- The palm normal adds almost nothing in 2-D mode, which is expected because its z-based parts are zero.
+
+**Learning curve** (training hands per class; accuracy):
+
+| Hands / class | XGBoost | MLP | Transformer |
+|---|---|---|---|
+| 100 | 0.929 | 0.937 | 0.929 |
+| 300 | 0.944 | 0.948 | 0.948 |
+| 1,000 | 0.953 | 0.955 | 0.955 |
+| 3,000 | 0.958 | 0.961 | 0.961 |
+| 6,000 | 0.961 | 0.962 | – |
+
+Even 100 examples per gesture give about 93 %. Going from 3,000 to 6,000 per class adds ≤ 0.3 pp. This supports the CPU-budget choice of 6,000 rather than all ~29,000. The Transformer was not run at 6,000 here, because the main run already trains it at that size.
+
+**Augmentation** (1,000 per class): on clean test hands it changes nothing measurable.
+
+| Model | With augmentation | Without |
+|---|---|---|
+| MLP | 0.957 | 0.958 |
+| Transformer | 0.955 | 0.955 |
+
+Whether augmentation or the architecture causes the neural models' tilt robustness was not separated.
+
+![ablation](results/ablation/fig_ablation.png)
 
 ### 7.3 Speech-to-text (LibriSpeech test-clean, 150 utterances, 40 speakers, 4 CPU threads)
 
@@ -307,7 +345,48 @@ On the held-out half (163 hands), night mode changes:
 ![examples](results/end_to_end/examples.png)
 
 ### 7.6 On-device (1 CPU thread)
-<!-- ONDEVICE -->
+Classifier latency at batch 1 on 1 thread, measured on a 20,400-hand test subset:
+
+| Classifier | Median ms | Size MB | Acc. (subset) |
+|---|---|---|---|
+| MLP | 0.17 | 0.45 | 0.963 |
+| Logistic regression | 0.29 | 0.01 | 0.951 |
+| GCN | 0.30 | 0.25 | 0.963 |
+| LightGBM | 0.82 | 6.57 | 0.960 |
+| Landmark Transformer | 0.87 | 1.22 | 0.964 |
+| XGBoost | 2.27 | 8.17 | 0.962 |
+| Random forest | 5.82 | 57.83 | 0.957 |
+
+ONNX export and static INT8 (QDQ, per-channel, calibrated on 1,020 validation hands):
+
+| Model | Median ms | Size MB | Acc. (subset) |
+|---|---|---|---|
+| transformer fp32 | 0.564 | 1.30 | 0.964 |
+| transformer int8 | 1.291 | 0.62 | 0.961 |
+| gcn fp32 | 0.109 | 0.25 | 0.963 |
+| gcn int8 | 0.169 | 0.12 | 0.960 |
+| mlp fp32 | 0.013 | 0.45 | 0.963 |
+| mlp int8 | 0.040 | 0.15 | 0.959 |
+
+INT8 makes the models 2–3× smaller for a 0.3–0.4 pp accuracy drop.
+
+- **Dynamic INT8 was rejected.** It was tried first and lost 5–9 pp, or up to 60 pp with per-channel weights.
+- **INT8 is slower on this x86 CPU.** The tiny matrices are dominated by quantise/de-quantise overhead. The benefit is expected on NPUs and ARM boards with integer kernels. That is not measured here.
+
+**Other components (1 thread):**
+
+| Component | Result |
+|---|---|
+| MediaPipe HandLandmarker (480×480 crop) | 19.2 ms median (7.5 MB) |
+| Full frame → gesture pipeline (Transformer) | 21.3 ms, **≈ 47 FPS** |
+| Offline agent reply | 2 µs |
+
+**Latency budgets:**
+
+- **Gesture → speech ≈ 368 ms.** Most of it is the 5-frame smoothing window (165 ms) and the estimated TTS start (150 ms).
+- **Speech → text ≈ 3.4 s.** That is a 3 s buffer plus 432 ms for Whisper.
+
+![latency](results/ondevice/fig_latency.png)
 
 ### 7.7 Agent demo
 `python scripts/demo.py --conversation` builds a conversation from real inputs:

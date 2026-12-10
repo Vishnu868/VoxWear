@@ -42,8 +42,10 @@ def hand_crop(img_path, manifest):
     from eval_images import crop_box
     img = cv2.imread(img_path)
     k = os.path.splitext(os.path.basename(img_path))[0]
-    if k in manifest:
-        img, _ = crop_box(img, manifest[k]["bboxes"][0])
+    if k in manifest:                       # crop the hand that carries the photo's gesture label
+        m = manifest[k]                     # (HaGRID photos also label the other hand as no_gesture)
+        i = m["labels"].index(m["class"]) if m["class"] in m["labels"] else 0
+        img, _ = crop_box(img, m["bboxes"][i])
     return img
 
 
@@ -125,7 +127,7 @@ def main():
                 f"{'accepted' if o['accepted'] else 'below 0.7 threshold'}) from {os.path.basename(f)} "
                 f"[{o['timing']['hand_landmarks_ms']:.0f} ms MediaPipe + {o['timing']['classify_ms']:.1f} ms classifier]")
             if o["accepted"]:
-                say("VoxWear speaks", o["reply"])
+                say("VoxWear speaks", o["reply"] or "(stays silent: no communicative intent)")
         else:
             if not flacs:
                 continue

@@ -525,9 +525,11 @@ if au:
     H2("Does augmentation help?")
     TABLE([["Model (1,000 hands/class)", "Accuracy", "Macro-F1"]] +
           [[k.replace("@1000_", " · "), f3(v["accuracy"]), f3(v["macro_f1"])] for k, v in au.items()], [6, 3, 3])
-    TECH("Clean-data accuracy changes little with augmentation; its value shows in the robustness table "
-         "(rotation), because augmentation teaches tilt-invariance the test set rarely asks for.")
-FIGURE("results/ablation/fig_ablation.png", "Feature-group ablation, learning curve and augmentation effect.", 15.5)
+    TECH("On clean test hands augmentation makes no measurable difference (within ±0.1 pp, inside the noise of a "
+         "34 k-hand subset). Whether the neural models' better tolerance of tilted hands (robustness table) comes from "
+         "rotation augmentation or from the architecture was <b>not</b> separated by this experiment; that would need "
+         "the robustness test repeated on the no-augmentation models.")
+FIGURE("results/ablation/fig_ablation.png", "Feature-group ablation (left) and learning curve (right).", 15.5)
 
 # ================================================================== 9. Speech and scene
 H1("Results III: Speech-to-Text and Scene Understanding")
@@ -583,7 +585,9 @@ NOTE("coco128 is 128 images taken from COCO <i>train2017</i>, which these models
 sc = os.path.join(ROOT, "results/vision/scene_descriptions.txt")
 if os.path.exists(sc):
     P("Example scene descriptions produced by YOLO26n on coco128 images:")
-    CODE("\n".join(open(sc).read().splitlines()[:8]))
+    import textwrap
+    CODE("\n".join(w for ln in open(sc).read().splitlines()[:8]
+                   for w in (textwrap.wrap(ln, 100, subsequent_indent="    ") or [""])))
 
 # ================================================================== 10. Real photos, night, on-device
 H1("Results IV: Real Photos, Night Mode and On-Device Speed")
@@ -627,8 +631,13 @@ if ox:
     TABLE([["Model", "Median ms", "Size MB", "Acc. (subset)"]] +
           [[k.replace("_", " "), f"{v['latency_ms']:.3f}", f"{v['size_mb']:.2f}", f3(v["accuracy_subset"])]
            for k, v in ox.items()], [5, 3, 3, 3])
-    TECH("Dynamic INT8 quantisation stores Linear weights as 8-bit integers with one scale per tensor and quantises "
-         "activations on the fly: q = round(x / s) + z. It shrinks the model about 3–4× with a negligible accuracy change.")
+    TECH(["Static INT8 (QDQ) quantisation stores weights and activations as 8-bit integers, q = round(x / s) + z, with "
+          "per-channel weight scales and activation scales calibrated on 1,020 <b>validation</b> hands. It makes the "
+          "models 2–3× smaller for a 0.3–0.4 pp accuracy drop.",
+          "Dynamic INT8 (activation scales computed on the fly per batch) was tried first and lost 5–9 pp, up to "
+          "60 pp with per-channel weights, so it was rejected. On this x86 cloud CPU the INT8 graphs are <i>slower</i> "
+          "than fp32 because the tiny matrices are dominated by quantise/de-quantise overhead; INT8 pays off on NPUs "
+          "and ARM boards with integer kernels. The fp32 ONNX models are already &lt; 1.4 MB and sub-millisecond."])
 mp, pf, lb = OD.get("mediapipe_hand_landmarker", {}), OD.get("pipeline_frame", {}), OD.get("latency_budget", {})
 if mp:
     TECH([f"MediaPipe HandLandmarker on a 480×480 crop: {mp.get('latency_ms', 0):.1f} ms median "
@@ -659,7 +668,9 @@ if os.path.exists(demo):
     P("Scripted conversation built from <b>real</b> inputs (HaGRID test photos → MediaPipe → classifier, LibriSpeech "
       "audio → Whisper, coco128 photo → YOLO26n), produced by <font face='DVM'>python scripts/demo.py "
       "--conversation</font>:")
-    CODE("\n".join(open(demo).read().splitlines()[:40]))
+    import textwrap
+    CODE("\n".join(w for ln in open(demo).read().splitlines()[:40]
+                   for w in (textwrap.wrap(ln, 100, subsequent_indent=" " * 24) or [""])))
 
 # ================================================================== 12. Original vs rebuilt
 H1("Results Reported in the Original Project")

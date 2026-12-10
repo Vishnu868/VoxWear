@@ -103,7 +103,15 @@ The original negative image makes MediaPipe miss almost every hand. Denoising be
 | YOLO26s | 0.573 | 74.8 ms |
 
 ### On-device (1 CPU thread)
-<!-- ONDEVICE_README -->
+| Stage | Result |
+|---|---|
+| MediaPipe hand landmarks | 19 ms per frame |
+| Landmark Transformer | 0.87 ms (PyTorch) / 0.56 ms (ONNX) |
+| Full frame → gesture | **≈ 47 FPS** |
+| Gesture → spoken sentence | ≈ 0.37 s, including 5-frame smoothing |
+| Speech → text | ≈ 3.4 s: 3 s buffer + Whisper base.en |
+| INT8 ONNX (static, calibrated) | 2–3× smaller, −0.3 to −0.4 pp accuracy |
+
 
 ## Results reported in the original project
 
