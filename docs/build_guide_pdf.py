@@ -650,6 +650,52 @@ if mp:
 FIGURE("results/ondevice/fig_latency.png", "Left: classifier latency (log scale). Right: gesture-to-speech latency "
        "budget.", 15.5)
 
+# ================================================================== EgoNRG stress test
+EG, HV = J("results/egonrg/metrics.json"), J("results/egonrg/hand_visibility.json")
+H1("Results V: First-Person Stress Test (EgoNRG)")
+SIMPLE("HaGRID photos are taken by a phone held in front of the person. To see what happens with cameras that are "
+       "really worn on the head, we used EgoNRG: 761 videos from head-mounted cameras, 32 people, 12 arm signals used by "
+       "soldiers and factory workers (Halt, Follow me, Go left…). The surprise: the camera almost never sees the hand. "
+       "Many signals are made with the arm raised beside or above the head, the cameras look sideways, and people "
+       "wear gloves. If the hand is not in the picture, no hand-reading model can recognise the sign.")
+lf = HV.get("LF_all_participants", {})
+vrows = [["Camera (participant P0012, 24 recordings)", "Frames with a hand found", "Videos with any hand"]]
+for v, n in [("LF", "left-front"), ("LL", "left side"), ("RF", "right-front"), ("RR", "right rear/side")]:
+    x = HV.get("views", {}).get(v, {})
+    vrows.append([f"{v} ({n})", pct(x.get("frames_with_hand")), pct(x.get("videos_with_any_hand"), 0)])
+TABLE(vrows, [6.5, 4.5, 4.5])
+TECH([f"Data: EgoNRG (Regal et al., 2025, CC0), left-front camera, {lf.get('videos', 0)} videos, 32 people, 15 fps, "
+      f"480×640 grayscale, ≈ 2.7 s per clip. MediaPipe found a hand in {pct(lf.get('frames_with_hand'))} of all "
+      f"frames; {pct(1 - lf.get('videos_with_any_hand', 1), 0)} of the videos contain no detected hand at all. "
+      f"Bare arms {pct(lf.get('by_cover_frames_with_hand', {}).get('Uncovered'))} vs gloves/sleeves "
+      f"{pct(lf.get('by_cover_frames_with_hand', {}).get('Covered'))} of frames.",
+      "Camera probe: all four cameras of one participant's 24 recordings. This participant signals with the right "
+      "arm, so only the right cameras ever see it, and only for a few frames as the hand crosses the image edge."])
+if EG:
+    names = {"majority": "Majority (train prior)", "pooled_logreg": "Pooled statistics + logistic regression",
+             "pooled_xgb": "Pooled statistics + XGBoost", "hagrid_transfer_logreg": "Pooled + HaGRID-model probabilities",
+             "seq_gru": "Sequence BiGRU", "seq_transformer": "Sequence Transformer"}
+    rows = [["Model", "Accuracy (95 % CI)", "Macro-F1", "Fold mean ± std"]]
+    for m, n in names.items():
+        x = EG.get(m)
+        if x:
+            rows.append([n, f"{x['accuracy']:.3f} ({x['ci95'][0]:.3f}–{x['ci95'][1]:.3f})", f3(x["macro_f1"]),
+                         f"{x['fold_mean']:.3f} ± {x['fold_std']:.3f}"])
+    TABLE(rows, [6.2, 4, 2.2, 3.6])
+    TECH(["Protocol: 4 person-disjoint folds of 8 people (StratifiedGroupKFold, because participants recorded "
+          "different gesture subsets), 4 of the 24 training people held out for early stopping; chance = 8.3 %.",
+          "Features per frame and hand: presence, wrist position in the image (the arm's path) and the wrist-centred "
+          "hand shape; 32 resampled time steps; no left-right mirroring (it would swap GoLeft and GoRight)."])
+    FIGURE("results/egonrg/fig_egonrg.png", "EgoNRG accuracy on unseen people (left) and confusion matrix of the "
+           "best model (right).", 16)
+FIGURE("results/egonrg/example_frames_RF_RR.jpg", "Right-front and right-rear cameras, one participant: the "
+       "(gloved) hand appears only briefly at the image edge.", 11)
+NOTE("This is a negative result and we report it as one. It does not mean VoxWear cannot work on glasses; it shows "
+     "that a hand-landmark system needs the hand <b>in front of the camera</b>. Arm signals out of view need a "
+     "different sensor (a wider or downward camera, or a wrist IMU) or a pixel-based video model trained on the "
+     "same cameras. EgoNRG ships pixel-level hand/arm segmentation masks, which suit such pixel-based models.",
+     "What this tells us")
+
 # ================================================================== 11. Agent + demo
 H1("The Agent and an End-to-End Conversation")
 SIMPLE("The agent is the 'brain' that turns a recognised gesture, heard speech and what the camera sees into one "
@@ -703,15 +749,17 @@ BUL([f"The 21 MediaPipe landmarks carry nearly all the information: every learne
      "Speech recognition is accurate in quiet rooms but degrades sharply with background talkers."])
 H2("Limitations")
 BUL(["HaGRID photos are taken by a phone held in front of the user, not from glasses; the first-person viewpoint "
-     "is approximated by close-up crops. A true egocentric set (e.g. EgoNRG, EgoGesture) was not downloadable here.",
+     "is approximated by close-up crops. On real head-mounted video (EgoNRG) the hand is rarely in view, so "
+     "landmark-based recognition fails there (Ch. 11).",
      "2-D landmarks only (HaGRID has no z); depth-dependent pairs such as thumb_index / thumb_index2 stay confused.",
      "Static gestures only; sign-language sentences need temporal models and sign-language data.",
      "CPU budget: 6,000 hands per class and 15 epochs; the learning curve suggests small further gains.",
      "Vision mAP on coco128 is optimistic; latency is measured on a cloud CPU, not on real glasses hardware.",
      "Low light is simulated; real night images have different noise."])
 H2("Future work")
-BUL(["Evaluate and fine-tune on an egocentric gesture dataset (EgoNRG / EgoGesture) and on recordings from real "
-     "smart-glasses.", "Dynamic gestures with a temporal Transformer over landmark sequences; Indian Sign Language.",
+BUL(["Evaluate on first-person data where the hand is in front of the camera (e.g. EgoGesture, on request) and on "
+     "recordings from real smart-glasses; for arm signals outside the view (EgoNRG), add a pixel-based video model "
+     "or a wrist IMU.", "Dynamic gestures with a temporal Transformer over landmark sequences; Indian Sign Language.",
      "Few-shot personalisation (a minute of a new user's gestures) to lift the worst users.",
      "Speech enhancement or a beam-forming microphone for noisy places; streaming Whisper with overlap.",
      "Port to an edge board (Raspberry Pi 5 / Jetson) with the INT8 ONNX models and measure power."])

@@ -3,7 +3,8 @@
     python scripts/preprocess_egonrg.py            # videos -> data/processed/egonrg_landmarks.npz
     python scripts/train_egonrg.py                 # -> results/egonrg/, models/egonrg_<best>.pt
 
-Protocol: the 32 participants are split into 4 folds of 8 people. Each fold is tested by models trained on the
+Protocol: the 32 participants are split into 4 person-disjoint folds (8 people each, class mix balanced
+with StratifiedGroupKFold because participants recorded different gesture subsets). Each fold is tested by models trained on the
 other 24 people (4 of them held out for early stopping), so every video is scored by a model that never saw that
 person. Reported: pooled accuracy / macro-F1 over all videos (with a 95 % Wilson interval) and the fold mean ± std.
 
@@ -79,10 +80,12 @@ def hagrid_transfer_features(n_videos, hag_lm, hag_idx, model_path):
     return np.concatenate([mean, mx], 1).astype(np.float32), pred.classes if hasattr(pred, "classes") else None
 
 
-def make_folds(participants, k, seed):
-    people = np.array(sorted(set(participants.tolist())))
-    np.random.default_rng(seed).shuffle(people)
-    return [set(people[i::k].tolist()) for i in range(k)]
+def make_folds(participants, labels, k, seed):
+    """Person-disjoint folds with class mixes as even as possible (participants recorded different gesture
+    subsets, so a plain split by person can leave a gesture out of a test fold entirely)."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    skf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed)
+    return [set(np.unique(participants[te]).tolist()) for _, te in skf.split(labels, labels, participants)]
 
 
 def train_seq(kind, Xtr, ytr, Xva, yva, C, steps, epochs, seed, log=print):
@@ -159,7 +162,7 @@ def main():
     print(f"{N} videos, {len(set(people.tolist()))} people, {C} classes; "
           f"frames with a detected hand: {meta['frame_has_hand'].mean():.3f}", flush=True)
 
-    folds = make_folds(people, a.folds, a.seed)
+    folds = make_folds(people, y, a.folds, a.seed)
     names = ["majority", "pooled_logreg", "pooled_xgb", "hagrid_transfer_logreg", "seq_gru", "seq_transformer"]
     proba = {m: np.zeros((N, C), np.float32) for m in names}
     fold_acc = {m: [] for m in names}
@@ -197,7 +200,7 @@ def main():
 
     res = {"_data": {"dataset": "EgoNRG (Regal et al., 2025), left-front head-mounted camera, CC0",
                      "videos": int(N), "participants": int(len(set(people.tolist()))), "classes": classes,
-                     "chance": 1 / C, "folds": a.folds, "protocol": "participant-disjoint 4-fold CV",
+                     "chance": 1 / C, "folds": a.folds, "protocol": "participant-disjoint, class-stratified 4-fold CV (StratifiedGroupKFold)",
                      "frames_with_hand": float(meta["frame_has_hand"].mean()),
                      "mean_frames_per_video": float(meta["n_frames"].mean())}}
     for m in names:
