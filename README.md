@@ -2,7 +2,7 @@
 
 **A wearable-perspective assistant that turns hand gestures into natural speech and nearby speech into text. An agentic core adds context: it remembers the conversation and sees the surroundings through YOLO object detection. Every learned component is trained and evaluated on real public data with a person-disjoint test set.**
 
-> All numbers below were measured in this rebuild on real public data. Full write-up: [`REPORT.md`](REPORT.md) · complete guide with simple explanations, viva Q&A and glossary: [`docs/Project_Guide.pdf`](docs/Project_Guide.pdf).
+> All numbers below were measured in this rebuild on real public data. Full write-up: [`REPORT.md`](REPORT.md) · complete guide with simple explanations, code walkthrough and glossary: [`docs/Project_Guide.pdf`](docs/Project_Guide.pdf).
 
 ---
 

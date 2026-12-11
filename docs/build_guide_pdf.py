@@ -214,8 +214,8 @@ P("Every topic is explained twice:")
 SIMPLE("A plain-language explanation with everyday analogies. Read only the green boxes and you will understand "
        "what VoxWear does, why it is built this way, and what it achieved.")
 TECH("The precise version: equations, shapes, hyper-parameters, measured numbers and design decisions. This is "
-     "what you need to defend the work in a viva, reproduce it, or extend it.")
-NOTE("Orange boxes flag things that are easy to get wrong or that an examiner is likely to ask about.", "Watch out")
+     "what you need to understand the design in depth, reproduce it, or extend it.")
+NOTE("Orange boxes flag things that are easy to get wrong or that a reviewer is likely to ask about.", "Watch out")
 P("All numbers in this guide are read automatically from the <font face='DVM'>results/</font> folder produced by "
   "the scripts, so the guide and the code can never disagree.")
 P("Contents", "h2")
