@@ -8,16 +8,13 @@ venv/
 data/
 dataset/
 runs/
-logs/
 outputs/
 *.zip
 *.tar.gz
 .env
 # large / reproducible model artefacts (small trained models ARE committed)
+# third-party YOLO weights (downloaded automatically) and the 58 MB random-forest baseline (rebuilt by scripts/train_gesture.py)
 models/yolo/
-models/*.onnx
 models/gesture_random_forest.joblib
 models/*_smoke*
 
-# EgoNRG stress-test model (weak, ~21 % accuracy; rebuilt by scripts/train_egonrg.py)
-models/egonrg_*.pt

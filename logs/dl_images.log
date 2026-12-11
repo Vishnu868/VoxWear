@@ -1,0 +1,35 @@
+  call: 8 images
+  dislike: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  fist: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  four: 8 images
+  grabbing: 8 images
+  grip: 8 images
+  hand_heart: 8 images
+  hand_heart2: 8 images
+  holy: 8 images
+  like: 8 images
+  little_finger: 8 images
+  middle_finger: 8 images
+  mute: 8 images
+  no_gesture: 8 images
+  ok: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  one: 8 images
+  palm: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  peace: 8 images
+  peace_inverted: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  point: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  rock: 8 images
+  stop: 8 images
+  stop_inverted: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  take_picture: 8 images
+  three: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  three2: 8 images
+  three3: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  three_gun: 8 images
+  thumb_index: 8 images
+  thumb_index2: 8 images
+  timeout: 8 images
+  two_up: 8 images
+  two_up_inverted: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  xsign: 8 images
+HaGRID image subset: 209 images in data/raw/hagrid/images

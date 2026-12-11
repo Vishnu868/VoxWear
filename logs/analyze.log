@@ -1,0 +1,19 @@
+best on validation macro-F1: transformer
+Test split: 201,119 hands from users never seen in training (34 classes, chance = 2.9%).
+
+| Model | Acc | Macro-F1 | Bal. acc | Top-3 | ECE (raw→cal.) | Coverage@0.7 | Acc@0.7 | Train (s) | Size (MB) |
+|---|---|---|---|---|---|---|---|---|---|
+| Majority (chance) | 0.0245 | 0.0014 | 0.0294 | 0.0786 | 0.005→0.005 | 0.000 | nan | 0 | 0.00 |
+| Logistic regression | 0.9389 | 0.9440 | 0.9501 | 0.9850 | 0.022→0.013 | 0.920 | 0.9717 | 762 | 0.01 |
+| Random forest | 0.9474 | 0.9510 | 0.9555 | 0.9888 | 0.040→0.008 | 0.923 | 0.9776 | 121 | 57.83 |
+| XGBoost (original) | 0.9520 | 0.9560 | 0.9599 | 0.9905 | 0.009→0.002 | 0.940 | 0.9775 | 196 | 8.17 |
+| LightGBM | 0.9495 | 0.9538 | 0.9579 | 0.9896 | 0.015→0.005 | 0.942 | 0.9747 | 120 | 6.57 |
+| MLP | 0.9526 | 0.9567 | 0.9607 | 0.9909 | 0.080→0.009 | 0.958 | 0.9726 | 52 | 0.45 |
+| Hand-graph GCN | 0.9525 | 0.9570 | 0.9610 | 0.9901 | 0.133→0.011 | 0.961 | 0.9707 | 529 | 0.25 |
+| Landmark Transformer **(best)** | 0.9539 | 0.9583 | 0.9625 | 0.9910 | 0.073→0.012 | 0.967 | 0.9692 | 2810 | 1.22 |
+
+robustness xgboost {'clean': 0.9511, 'jitter_0.02': 0.9471, 'jitter_0.05': 0.91745, 'jitter_0.1': 0.82945, 'rotate_15deg': 0.9227, 'rotate_30deg': 0.78835, 'rotate_45deg': 0.5785, 'occlude_index': 0.6696, 'occlude_thumb': 0.7485}
+robustness lightgbm {'clean': 0.94825, 'jitter_0.02': 0.94355, 'jitter_0.05': 0.9107, 'jitter_0.1': 0.80935, 'rotate_15deg': 0.91715, 'rotate_30deg': 0.7674, 'rotate_45deg': 0.5561, 'occlude_index': 0.64615, 'occlude_thumb': 0.71495}
+robustness mlp {'clean': 0.95055, 'jitter_0.02': 0.95015, 'jitter_0.05': 0.9425, 'jitter_0.1': 0.8968, 'rotate_15deg': 0.9432, 'rotate_30deg': 0.89675, 'rotate_45deg': 0.6796, 'occlude_index': 0.6035, 'occlude_thumb': 0.73285}
+robustness gcn {'clean': 0.9517, 'jitter_0.02': 0.95095, 'jitter_0.05': 0.94195, 'jitter_0.1': 0.8951, 'rotate_15deg': 0.94405, 'rotate_30deg': 0.9005, 'rotate_45deg': 0.67435, 'occlude_index': 0.54655, 'occlude_thumb': 0.73575}
+robustness transformer {'clean': 0.95225, 'jitter_0.02': 0.95145, 'jitter_0.05': 0.9422, 'jitter_0.1': 0.8856, 'rotate_15deg': 0.94665, 'rotate_30deg': 0.89925, 'rotate_45deg': 0.6742, 'occlude_index': 0.6195, 'occlude_thumb': 0.66445}

@@ -1,0 +1,16 @@
+  dislike: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  fist: 8 images
+  ok: 8 images
+  palm: 8 images
+  peace_inverted: 8 images
+  point: 8 images
+  stop_inverted: 8 images
+  three: FAILED (('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))
+  three3: 8 images
+  two_up_inverted: 8 images
+HaGRID image subset: 258 images in data/raw/hagrid/images
+  dislike: 8 images
+  three: 8 images
+HaGRID image subset: 272 images in data/raw/hagrid/images
+HaGRID image subset: 272 images in data/raw/hagrid/images
+HaGRID image subset: 272 images in data/raw/hagrid/images

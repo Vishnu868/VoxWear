@@ -1,0 +1,32 @@
+  test-clean.tar.gz:  13.6%
+  test-clean.tar.gz:  17.8%
+  test-clean.tar.gz:  19.7%
+  test-clean.tar.gz:  21.5%
+  test-clean.tar.gz:  24.5%
+  test-clean.tar.gz:  26.9%
+  test-clean.tar.gz:  29.0%
+  test-clean.tar.gz:  31.5%
+  test-clean.tar.gz:  34.2%
+  test-clean.tar.gz:  36.3%
+  test-clean.tar.gz:  38.7%
+  test-clean.tar.gz:  40.8%
+  test-clean.tar.gz:  43.0%
+  test-clean.tar.gz:  44.8%
+  test-clean.tar.gz:  46.9%
+  test-clean.tar.gz:  52.0%
+  test-clean.tar.gz:  53.5%
+  test-clean.tar.gz:  55.4%
+  test-clean.tar.gz:  57.5%
+  test-clean.tar.gz:  59.9%
+  test-clean.tar.gz:  62.0%
+  test-clean.tar.gz:  65.3%
+  test-clean.tar.gz:  69.9%
+  test-clean.tar.gz:  75.3%
+  test-clean.tar.gz:  79.6%
+  test-clean.tar.gz:  83.8%
+  test-clean.tar.gz:  88.0%
+  test-clean.tar.gz:  91.7%
+  test-clean.tar.gz:  95.6%
+Extracting LibriSpeech test-clean ...
+LibriSpeech ready at data/raw/librispeech/LibriSpeech/test-clean
+coco128 ready at data/raw/coco128

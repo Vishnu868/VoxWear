@@ -1,0 +1,94 @@
+150 utterances, 40 speakers, 20.1 min audio
+[tiny.en] clean: WER 0.0613  RTF 0.040
+[tiny.en] babble5: WER 0.5402  RTF 0.040
+[tiny.en] white10: WER 0.1321  RTF 0.039
+[base.en] clean: WER 0.0465  RTF 0.081
+[base.en] babble5: WER 0.3708  RTF 0.082
+[base.en] white10: WER 0.0813  RTF 0.074
+[base.en] 3 s chunks: {'wer': 0.1946412072682476, 'rtf': 0.1698051051472349, 'chunk_latency_median_s': 0.43155717849731445, 'chunk_latency_p95_s': 0.5950064063072205}
+[small.en] clean: WER 0.0333  RTF 0.216
+[small.en] babble5: WER 0.1722  RTF 0.214
+[small.en] white10: WER 0.0570  RTF 0.212
+[turbo] clean: WER 0.0179  RTF 0.694
+[turbo] babble5: WER 0.0835  RTF 0.712
+{
+  "_data": {
+    "dataset": "LibriSpeech test-clean (real)",
+    "utterances": 150,
+    "speakers": 40,
+    "audio_minutes": 20.053167708333334
+  },
+  "tiny.en": {
+    "params_M": 37.184256,
+    "clean": {
+      "wer": 0.06128734216199569,
+      "rtf": 0.03990766164055975,
+      "seconds": 48.016501903533936
+    },
+    "babble5": {
+      "wer": 0.540190945488143,
+      "rtf": 0.03982963677237088,
+      "seconds": 47.92262315750122
+    },
+    "white10": {
+      "wer": 0.13212195873113644,
+      "rtf": 0.038735169544137006,
+      "seconds": 46.6057710647583
+    }
+  },
+  "base.en": {
+    "params_M": 71.825408,
+    "clean": {
+      "wer": 0.04650446566060979,
+      "rtf": 0.08121475678488754,
+      "seconds": 97.71678829193115
+    },
+    "babble5": {
+      "wer": 0.3708038189097629,
+      "rtf": 0.08235457662662282,
+      "seconds": 99.08820819854736
+    },
+    "white10": {
+      "wer": 0.08130582075762242,
+      "rtf": 0.07436601160569625,
+      "seconds": 89.4764461517334
+    },
+    "clean_3s_chunks": {
+      "wer": 0.1946412072682476,
+      "rtf": 0.1698051051472349,
+      "chunk_latency_median_s": 0.43155717849731445,
+      "chunk_latency_p95_s": 0.5950064063072205
+    }
+  },
+  "small.en": {
+    "params_M": 240.582144,
+    "clean": {
+      "wer": 0.033261472128118266,
+      "rtf": 0.21646768916145429,
+      "seconds": 260.45177245140076
+    },
+    "babble5": {
+      "wer": 0.1721589159223899,
+      "rtf": 0.21418278349886943,
+      "seconds": 257.7025966644287
+    },
+    "white10": {
+      "wer": 0.05697566984909147,
+      "rtf": 0.21244782181963298,
+      "seconds": 255.61510801315308
+    }
+  },
+  "turbo": {
+    "params_M": 806.95808,
+    "clean": {
+      "wer": 0.017862642439174622,
+      "rtf": 0.6944465130236409,
+      "seconds": 835.5511434078217
+    },
+    "babble5": {
+      "wer": 0.08346165691407453,
+      "rtf": 0.7119674918108999,
+      "seconds": 856.6322109699249
+    }
+  }
+}
