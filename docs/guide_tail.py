@@ -1,4 +1,4 @@
-"""Static closing chapters of the project guide (code walkthrough, viva, glossary, references).
+"""Static closing chapters of the project guide (code walkthrough, glossary, references).
 
 Imported by docs/build_guide_pdf.py; uses its helper functions (H1, H2, P, SIMPLE, TECH, NOTE, CODE, TABLE, BUL).
 """
@@ -72,82 +72,6 @@ bash scripts/run_all_experiments.sh                   # every number in the repo
 python scripts/demo.py --conversation                 # headless demo on real data
 python main.py                                        # live: webcam + microphone
 pytest -q""")
-
-    # ============================================================== viva
-    H1("Likely Viva Questions (with Answers)")
-    QA = [
-        ("What problem does VoxWear solve?",
-         "Two-way communication for people who cannot speak or hear: it speaks a sentence for the wearer's hand "
-         "gesture and transcribes nearby speech, using memory and the visible scene to make replies context-aware."),
-        ("Why landmarks instead of raw images?",
-         "21 points are a compact, privacy-preserving, background- and skin-tone-independent representation; a "
-         "classifier on them is tiny and fast. The heavy vision work is done once by MediaPipe."),
-        ("Why HaGRIDv2?",
-         "It is the largest public gesture set (1.08 M images, 64 k people with landmarks), it ships MediaPipe "
-         "landmarks, it is collected with phone cameras close to the hand, and it has a person-level split."),
-        ("What does subject-independent mean and why does it matter?",
-         "No person in the test set appears in training. A random split lets the model memorise individual hands "
-         "and overstates accuracy; a wearable will always meet new users."),
-        ("The original code used a random 80/20 split. What is wrong with that?",
-         "Frames of the same person (often near-duplicates) land in both train and test, which inflates accuracy. "
-         "The rebuild splits by user_id and asserts there is no overlap."),
-        ("Explain the 86 features.",
-         "63 wrist-centred, scale-normalised coordinates, 10 fingertip-pair and 5 tip-wrist distances, 5 finger bend "
-         "angles and the 3-d palm normal from the cross product of index-MCP and pinky-MCP vectors."),
-        ("Why is z zero?",
-         "HaGRID provides 2-D landmarks. To keep training and run-time features identical, live MediaPipe z is "
-         "discarded as well (2-D mode)."),
-        ("Which model is best and why?",
-         f"{best_name} ({best_acc}) chosen by validation macro-F1; the original XGBoost reached {xgb_acc}. "
-         "See the results chapter for the comparison and the cost in size and latency."),
-        ("How does self-attention help for hands?",
-         "Each joint attends to all others with learned weights, so relations like thumb-tip-to-index-tip (ok) or "
-         "fingertip-to-palm (fist) are modelled directly, regardless of their distance along the skeleton."),
-        ("What is a GCN doing here?",
-         "Message passing along the bones: each joint's feature is updated from its skeletal neighbours using the "
-         "normalised adjacency plus a learnable correction."),
-        ("What is temperature scaling?",
-         "Dividing the log-probabilities by one scalar T fitted on validation data; it changes confidence but not "
-         "the predicted class, and reduces calibration error (ECE)."),
-        ("Why a 0.7 threshold?",
-         "It is the original VoxWear design: below 0.7 the device stays silent. With calibrated probabilities the "
-         "threshold has a meaning (≈70 % expected accuracy at the boundary); the coverage/accuracy trade-off is "
-         "plotted in the results."),
-        ("What did you find about night vision?",
-         "The negative/green 'night-vision' image breaks MediaPipe hand detection (it is trained on normal RGB). In "
-         "dark scenes, denoising before brightening (bilateral filter + auto gain) is what restores detection."),
-        ("Why YOLO26n instead of YOLOv8n?",
-         "Benchmarked on the same images and CPU: newer generations give similar or better mAP at lower latency; "
-         "YOLO26 is NMS-free (end-to-end), which simplifies deployment."),
-        ("Why Whisper base.en by default?",
-         "Best accuracy/latency trade-off on CPU among tiny/base/small/turbo: a 3 s chunk is transcribed well under "
-         "3 s, so the system keeps up in real time."),
-        ("How does the agent work without an internet connection?",
-         "The offline reasoner combines the intent, the last spoken question in memory and the YOLO scene "
-         "description with explicit rules (e.g. drink request + visible bottle → ask for the bottle; repeated pain → "
-         "escalate). LLM back-ends are optional and fall back to it on failure."),
-        ("What safety measures exist?",
-         "Offensive and no-gesture classes are never spoken; urgent intents always contain a request for help; "
-         "replies are limited to two sentences; low-confidence gestures are not spoken."),
-        ("How did you evaluate fairness?",
-         "Accuracy split by HaGRID's auto-annotated gender, race and age groups, plus the per-person accuracy "
-         "distribution."),
-        ("What are the main limitations?",
-         "HaGRID gestures are static hand shapes, not a full sign language; landmarks are 2-D; the hand annotations "
-         "come from an older MediaPipe; scene and speech benchmarks are small; no user study with the target users."),
-        ("Did you test on real first-person (head-mounted) video?",
-         "Yes, as a stress test on EgoNRG (761 head-mounted videos, 32 people, 12 arm signals). MediaPipe sees a hand "
-         "in only about 5 % of frames because the arm signals happen outside the side-facing cameras, often with "
-         "gloves; landmark models reach 20–22 % (majority 8.4 %). Lesson: a landmark system needs the hand in front "
-         "of the camera; out-of-view signals need another sensor or a pixel-based video model."),
-        ("How would you deploy it on glasses?",
-         "Export the classifier to ONNX/INT8 (done, static INT8 calibrated, < 1 MB), run MediaPipe on the device GPU/NPU, stream audio to "
-         "an on-device Whisper (or a smaller distilled model), and keep the agent offline with an optional LLM."),
-    ]
-    for q, a in QA:
-        story.append(KeepTogether([Paragraph(f"<b>Q: {q}</b>", S["body"]),
-                                   Paragraph(f"<font color='#2E7D4F'><b>A:</b></font> {a}", S["body"]),
-                                   Spacer(1, 3)]))
 
     # ============================================================== glossary
     H1("Glossary")
