@@ -175,7 +175,7 @@ python scripts/preprocess_hagrid.py
 python scripts/train_gesture.py --models all
 python scripts/analyze_gesture.py
 python scripts/demo.py --conversation          # headless demo on real data
-python main.py                                 # live: webcam + microphone
+python main.py                                 # live: webcam + microphone (gestures: docs/GESTURES.md)
 python main.py --llm ollama:qwen3:4b           # optional local LLM
 pytest -q
 ```
