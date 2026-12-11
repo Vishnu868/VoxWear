@@ -135,12 +135,13 @@ class GestureRecognizer:
 
     def __init__(self, model_path: str = "models/gesture_transformer.pt", threshold: float = 0.7,
                  smoothing: int = 5, tracker: HandTracker | None = None,
-                 hand_model: str = "models/hand_landmarker.task"):
+                 hand_model: str = "models/hand_landmarker.task", video: bool = False):
         self.predictor = GesturePredictor(model_path)
         self.labels = self.predictor.labels
         self.threshold = threshold
         self.history = deque(maxlen=max(1, smoothing))
-        self.tracker = tracker or HandTracker(hand_model)
+        # video=True: MediaPipe tracks the hand between frames (steadier, faster) for a live camera
+        self.tracker = tracker or HandTracker(hand_model, video=video)
 
     def classify_landmarks(self, lm: np.ndarray):
         probs = self.predictor.predict_proba(lm)[0]
@@ -151,11 +152,13 @@ class GestureRecognizer:
         return {"gesture": g, "confidence": float(avg[i]), "intent": intent_of(g),
                 "phrase": phrase_of(g), "accepted": bool(avg[i] >= self.threshold)}
 
-    def predict(self, bgr: np.ndarray):
+    def predict(self, bgr: np.ndarray, include_uncertain: bool = False):
+        """Stable gesture or None. With include_uncertain=True a below-threshold best guess is returned too
+        (its "accepted" flag is False), so a live display can show "hold still" instead of flickering."""
         lm, handed = self.tracker.landmarks(bgr)
         if lm is None:
             self.history.clear()
             return None
         out = self.classify_landmarks(lm)
         out.update({"landmarks": lm, "handedness": handed})
-        return out if out["accepted"] else None
+        return out if (out["accepted"] or include_uncertain) else None
