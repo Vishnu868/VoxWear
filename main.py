@@ -19,7 +19,7 @@ import cv2
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
 
 from voxwear.agent import VoxWearAgent  # noqa: E402
-from voxwear.gesture import GestureRecognizer, draw_landmarks  # noqa: E402
+from voxwear.gesture import GestureRecognizer, draw_landmarks, open_camera  # noqa: E402
 from voxwear.nightvision import enhance_low_light, lighting_condition  # noqa: E402
 from voxwear.pipeline import EventDebouncer  # noqa: E402
 
@@ -78,7 +78,7 @@ def main():
     ap.add_argument("--yolo", default="models/yolo/yolo26n.pt")
     ap.add_argument("--threshold", type=float, default=0.7)
     ap.add_argument("--no-speech", action="store_true")
-    ap.add_argument("--camera", type=int, default=0)
+    ap.add_argument("--camera", default="0", help="device number or phone stream URL")
     args = ap.parse_args()
 
     stop = threading.Event()
@@ -96,7 +96,7 @@ def main():
         t.start()
 
     debounce, night = EventDebouncer(2.0), "auto"
-    cap = cv2.VideoCapture(args.camera)
+    cap = open_camera(args.camera)
     while True:
         ok, frame = cap.read()
         if not ok:
