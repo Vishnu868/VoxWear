@@ -50,6 +50,7 @@ flowchart TB
 | Real pixels | ~270 HaGRIDv2 test-split photos (pulled from the remote zips with HTTP range requests) | End-to-end + day/night check |
 | Speech | LibriSpeech test-clean | Whisper WER, clean and noisy |
 | Scene | Ultralytics coco128 (COCO images) | YOLOv8n vs YOLO11n vs YOLO26n |
+| First-person stress test | EgoNRG head-mounted videos (761, left-front camera) | Hand visibility + recognition on unseen people |
 
 Why HaGRIDv2: the original VoxWear-FPV recordings are lost; HaGRIDv2 is the largest public hand-gesture set, is captured with phone cameras close to the hand (near a wearable view), ships MediaPipe landmarks (exactly VoxWear's classifier input), and has a person-level split. HaGRID landmarks are 2-D, so VoxWear runs in "2-D mode" (z = 0 in training and at run time).
 
@@ -113,6 +114,15 @@ The original negative image makes MediaPipe miss almost every hand. Denoising be
 | INT8 ONNX (static, calibrated) | 2–3× smaller, −0.3 to −0.4 pp accuracy |
 
 
+### First-person stress test (EgoNRG, head-mounted cameras, 761 videos, 32 people, 12 arm signals)
+
+On real head-mounted video the hand is rarely in view:
+
+- MediaPipe finds a hand in only 5.0% of frames.
+- 79% of videos contain no detected hand.
+
+Learned models reach only **20–22 %** on unseen people (majority baseline 8.4 %). This is reported as a limitation. Arm signals outside the camera's view need a different sensor or a pixel-based video model. See `REPORT.md` §7.8.
+
 ## Results reported in the original project
 
 The original README listed: gesture test accuracy 88–93 %, F1 0.87–0.92, 20–30 FPS, Whisper base WER < 5 % on clear speech, YOLOv8n mAP@0.5 85–90 %, 2–5 s end-to-end with an API LLM. Those numbers came from a private FPV dataset with a random (not person-disjoint) split and cannot be reproduced; the rebuilt numbers above and in `REPORT.md` are measured here on public data.
@@ -133,6 +143,7 @@ The original README listed: gesture test accuracy 88–93 %, F1 0.87–0.92, 20�
 │   ├── speech.py                # Whisper STT (VAD, hallucination filter) + TTS
 │   ├── environment.py           # YOLO26n scene description
 │   ├── nightvision.py           # night-vision modality, low-light, night mode
+│   ├── sequence.py              # landmark sequences, BiGRU / temporal Transformer (EgoNRG)
 │   └── pipeline.py              # frame -> sentence with per-stage timing
 ├── scripts/
 │   ├── download_data.py         # resumable downloads (HaGRID, LibriSpeech, coco128, photo subset)
@@ -144,6 +155,7 @@ The original README listed: gesture test accuracy 88–93 %, F1 0.87–0.92, 20�
 │   ├── eval_vision.py           # YOLOv8n / YOLO11n / YOLO26n
 │   ├── eval_images.py           # real photos -> MediaPipe -> classifier, day/night
 │   ├── benchmark_ondevice.py    # latency, size, ONNX INT8, latency budget
+│   ├── download_egonrg.py / preprocess_egonrg.py / train_egonrg.py   # first-person stress test
 │   ├── demo.py                  # headless demo on real data
 │   ├── collect_dataset.py       # record your own FPV gestures (RGB + night vision)
 │   ├── make_figures.py

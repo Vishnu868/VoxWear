@@ -19,5 +19,5 @@ models/*.onnx
 models/gesture_random_forest.joblib
 models/*_smoke*
 
-# EgoNRG stress-test model (weak, ~25 % accuracy; rebuilt by scripts/train_egonrg.py)
+# EgoNRG stress-test model (weak, ~21 % accuracy; rebuilt by scripts/train_egonrg.py)
 models/egonrg_*.pt

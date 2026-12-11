@@ -245,7 +245,7 @@ def main():
              "| Model | Accuracy (95 % CI) | Macro-F1 | Fold mean ± std |", "|---|---|---|---|"]
     for m in names:
         r = res[m]
-        lines.append(f"| {pretty[m]}{' **(best)**' if m == best else ''} | {r['accuracy']:.3f} "
+        lines.append(f"| {pretty[m]} | {r['accuracy']:.3f} "
                      f"({r['ci95'][0]:.3f}–{r['ci95'][1]:.3f}) | {r['macro_f1']:.3f} | "
                      f"{r['fold_mean']:.3f} ± {r['fold_std']:.3f} |")
     open(os.path.join(a.out, "summary.md"), "w").write("\n".join(lines) + "\n")
@@ -257,7 +257,7 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(13, 4.8), gridspec_kw={"width_ratios": [1, 1.15]})
     acc = [res[m]["accuracy"] for m in names]
     err = np.array([[res[m]["accuracy"] - res[m]["ci95"][0], res[m]["ci95"][1] - res[m]["accuracy"]] for m in names]).T
-    ax[0].barh(range(len(names)), acc, xerr=err, color=["#9aa5b1"] + ["#3b6ea8"] * 4 + ["#2e7d4f"])
+    ax[0].barh(range(len(names)), acc, xerr=err, color=["#9aa5b1"] + ["#3b6ea8"] * 5)
     ax[0].set_yticks(range(len(names)), [pretty[m] for m in names], fontsize=8)
     ax[0].axvline(1 / C, ls="--", c="gray", lw=1)
     ax[0].set_xlim(0, 1)
@@ -272,7 +272,7 @@ def main():
             if cmn[i, j] >= 0.1:
                 ax[1].text(j, i, f"{cmn[i, j]:.2f}", ha="center", va="center", fontsize=6,
                            color="white" if cmn[i, j] > 0.5 else "black")
-    ax[1].set_title(f"Confusion ({pretty[best]})")
+    ax[1].set_title(f"Confusion, highest-scoring model ({pretty[best]})", fontsize=9)
     ax[1].set_xlabel("predicted")
     plt.tight_layout()
     plt.savefig(os.path.join(a.out, "fig_egonrg.png"), dpi=150)

@@ -686,15 +686,19 @@ if EG:
           "different gesture subsets), 4 of the 24 training people held out for early stopping; chance = 8.3 %.",
           "Features per frame and hand: presence, wrist position in the image (the arm's path) and the wrist-centred "
           "hand shape; 32 resampled time steps; no left-right mirroring (it would swap GoLeft and GoRight)."])
+    TECH("All learned models reach 20–22 % with overlapping 95 % intervals, so none is clearly better; the majority "
+         "baseline is 8.4 %. With a hand visible in about 5 % of frames, the models have little more to go on than "
+         "when and where a hand briefly appears.")
     FIGURE("results/egonrg/fig_egonrg.png", "EgoNRG accuracy on unseen people (left) and confusion matrix of the "
-           "best model (right).", 16)
-FIGURE("results/egonrg/example_frames_RF_RR.jpg", "Right-front and right-rear cameras, one participant: the "
-       "(gloved) hand appears only briefly at the image edge.", 11)
+           "highest-scoring model (right).", 16)
 NOTE("This is a negative result and we report it as one. It does not mean VoxWear cannot work on glasses; it shows "
      "that a hand-landmark system needs the hand <b>in front of the camera</b>. Arm signals out of view need a "
      "different sensor (a wider or downward camera, or a wrist IMU) or a pixel-based video model trained on the "
      "same cameras. EgoNRG ships pixel-level hand/arm segmentation masks, which suit such pixel-based models.",
      "What this tells us")
+FIGURE("results/egonrg/example_frames_RF_RR.jpg", "Right-front and right-rear cameras, one participant: the "
+       "(gloved) hand appears only briefly at the image edge.", 11)
+
 
 # ================================================================== 11. Agent + demo
 H1("The Agent and an End-to-End Conversation")

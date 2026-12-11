@@ -35,6 +35,8 @@ On real test photos run through the whole chain (camera pixels → MediaPipe →
 - 90.0 % on full photos.
 - 46.6 % in simulated darkness with the new night mode, up from 22.1 % without it (held-out half of the photos). The original "negative image" night-vision mode breaks hand detection (4.3 %).
 
+A stress test on real head-mounted video (EgoNRG: 761 clips, 32 people, 12 arm signals) shows the limit of the approach. The hand is visible to MediaPipe in only 5 % of frames, and landmark-based models reach 20–22 % on unseen people (majority baseline 8.4 %).
+
 Whisper base.en reaches 4.7 % WER on LibriSpeech test-clean, at 12× real time on CPU. YOLO26n is 1.6× faster than the original YOLOv8n and more accurate. The whole frame-to-gesture pipeline runs at about 47 FPS on one CPU core, and a gesture becomes speech in about 0.37 s.
 
 ## 1. Introduction
@@ -70,6 +72,7 @@ A wearable sees the user's own hands from the user's point of view. It can also 
 | End-to-end pixels | HaGRIDv2 **test-split photos** | real | 272 photos / 329 hands, all 34 classes, pulled from the 40 GB archives with HTTP range requests |
 | Speech | LibriSpeech test-clean | real | 150 utterances, 40 speakers, 20.1 min, plus babble and white noise |
 | Scene | coco128 (Ultralytics) | real | 128 COCO images (from train2017, so results are optimistic) |
+| First-person stress test | **EgoNRG** left-front camera (+ a 4-camera probe of one participant) | real | 761 videos · 32 people · 12 arm signals |
 | Sanity check | synthetic template hands | synthetic | only proves the code learns; never used as a result |
 
 **Why HaGRIDv2.**
@@ -85,7 +88,7 @@ A wearable sees the user's own hands from the user's point of view. It can also 
 | Dataset | Why not used |
 |---|---|
 | Jester, EgoGesture | Video, dynamic gestures, request-only access |
-| EgoNRG (FG 2026) | True head-mounted view with 12 navigation gestures, but the Dataverse host blocks automated downloads |
+| EgoNRG (2025) | True head-mounted view; used as a stress test (§7.8), not as main data, because its arm signals are mostly outside the camera's view |
 | ASL alphabets | Fingerspelling, not communicative intents |
 
 **Split.**
@@ -397,6 +400,55 @@ INT8 makes the models 2–3× smaller for a 0.3–0.4 pp accuracy drop.
 
 See `results/demo/conversation.txt`.
 
+### 7.8 First-person stress test: EgoNRG (head-mounted cameras)
+
+HaGRID photos come from a phone held in front of the person. To test truly head-worn cameras we used **EgoNRG** (Regal et al., 2025, CC0):
+
+- 761 videos from the left-front head-mounted camera
+- 32 people, 12 military/industrial arm signals
+- 15 fps, 480×640 grayscale, about 2.7 s per clip
+
+Each video was converted to MediaPipe hand-landmark sequences (`scripts/preprocess_egonrg.py`).
+
+**Hand visibility is the bottleneck.**
+
+- MediaPipe finds a hand in only **5.0% of frames**.
+- **79% of the videos contain no detected hand at all.**
+- Arm-raised signals (Halt, Rally, Stop) are never seen by this camera.
+- Gloves and sleeves halve detection again: 1.8% of frames vs 7.2% with bare arms.
+
+A probe of all four cameras for one participant (24 recordings) shows that only the cameras on the signalling arm's side ever see the hand, and only briefly at the image edge:
+
+| Camera | Frames with a hand | Videos with any hand |
+|---|---|---|
+| LF | 0.0% | 0% |
+| LL | 0.0% | 0% |
+| RF | 7.6% | 38% |
+| RR | 7.0% | 42% |
+
+**Recognition on unseen people** (4 person-disjoint folds of 8 people, class-stratified; chance 8.3 %):
+
+| Model | Accuracy (95 % CI) | Macro-F1 | Fold mean ± std |
+|---|---|---|---|
+| Majority (train prior) | 0.084 (0.066–0.106) | 0.023 | 0.084 ± 0.001 |
+| Pooled statistics + logistic regression | 0.218 (0.190–0.249) | 0.193 | 0.218 ± 0.015 |
+| Pooled statistics + XGBoost | 0.201 (0.174–0.231) | 0.204 | 0.201 ± 0.012 |
+| Pooled + HaGRID-model probabilities + LR | 0.223 (0.195–0.254) | 0.218 | 0.223 ± 0.007 |
+| Sequence BiGRU | 0.201 (0.174–0.231) | 0.196 | 0.201 ± 0.024 |
+| Sequence Transformer | 0.212 (0.184–0.242) | 0.203 | 0.211 ± 0.036 |
+
+All learned models reach 20–22 %, and their 95 % intervals overlap, so none is clearly better. The highest pooled accuracy is 22.3% (Pooled + HaGRID-model probabilities + LR). That is well above the 8.4 % majority baseline, but far from the HaGRID result. With a hand visible in so few frames, the models have little more to go on than when and where a hand briefly appears.
+
+This is reported as a **negative result**. A landmark-based recogniser needs the hand in front of the camera. Arm signals outside the field of view need one of:
+
+- a wider or downward-looking camera
+- a wrist IMU
+- a pixel-based video model
+
+EgoNRG's segmentation masks suit that last option.
+
+![egonrg](results/egonrg/fig_egonrg.png)
+
 ## 8. Results Reported in the Original Project
 
 The original README reported these numbers. They come from a private FPV dataset with a random (not person-disjoint) split. That data is lost, so the numbers **cannot be reproduced**, and we list them only for reference.
@@ -427,7 +479,7 @@ The original XGBoost remains a strong, very well calibrated baseline.
 
 ## 10. Limitations
 
-- HaGRID is phone-camera, front-facing data. The first-person view is only approximated by close-up crops. No true egocentric set could be downloaded here.
+- HaGRID is phone-camera, front-facing data. The first-person view is only approximated by close-up crops. On real head-mounted video (EgoNRG, §7.8) the hand is rarely in view, and landmark-based recognition reaches only 20–22 %.
 - Only 2-D landmarks are available, so depth-dependent pairs stay confused.
 - Gestures are static; continuous sign language is out of scope.
 - CPU budget: 6,000 hands per class and 15 epochs. The learning curve suggests only small further gains.
@@ -436,7 +488,7 @@ The original XGBoost remains a strong, very well calibrated baseline.
 
 ## 11. Future Work
 
-- Evaluate and fine-tune on egocentric gesture data (EgoNRG, EgoGesture) and on recordings from real smart glasses (`scripts/collect_dataset.py`).
+- Evaluate on first-person data where the hand is in front of the camera (EgoGesture, on request) and on recordings from real smart glasses (`scripts/collect_dataset.py`). For arm signals outside the view, add a pixel-based video model or a wrist IMU.
 - Recognise dynamic gestures with a temporal Transformer over landmark sequences, and add Indian Sign Language.
 - Personalise with a few shots per new user, to lift the worst-performing users.
 - Add a directional microphone or speech enhancement, and streaming Whisper with overlapping chunks.
@@ -457,3 +509,4 @@ The original XGBoost remains a strong, very well calibrated baseline.
 11. G. Jocher, J. Qiu et al. Ultralytics YOLO (YOLOv8, YOLO11, YOLO26), 2023–2026.
 12. T.-Y. Lin et al. Microsoft COCO. ECCV, 2014.
 13. World Health Organization. Deafness and hearing loss, fact sheet.
+14. F. Regal et al. EgoNRG: An Egocentric Multi-View Hand-Arm Segmentation and Classification Dataset for Real-World HRI in Military and Industrial Settings. Texas Data Repository, 2025, doi:10.18738/T8/DC4J0Q.
