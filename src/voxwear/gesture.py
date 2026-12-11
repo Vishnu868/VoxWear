@@ -21,6 +21,18 @@ HAND_MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmark
                   "hand_landmarker/float16/latest/hand_landmarker.task")
 
 
+def open_camera(source="0"):
+    """cv2.VideoCapture from a device number ("0", "1", ...) or a stream URL
+    (e.g. a phone camera app: "http://192.168.1.5:8080/video")."""
+    import cv2
+    src = str(source)
+    cap = cv2.VideoCapture(int(src) if src.isdigit() else src)
+    if not cap.isOpened():
+        raise RuntimeError(f"cannot open camera {src!r}: check the device number or that the phone stream URL "
+                           "opens in a browser on this computer")
+    return cap
+
+
 class GesturePredictor:
     """Landmarks (N, 21, 2|3) -> calibrated class probabilities, for any saved bundle."""
 
