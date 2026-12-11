@@ -135,8 +135,13 @@ pytest -q""")
         ("What are the main limitations?",
          "HaGRID gestures are static hand shapes, not a full sign language; landmarks are 2-D; the hand annotations "
          "come from an older MediaPipe; scene and speech benchmarks are small; no user study with the target users."),
+        ("Did you test on real first-person (head-mounted) video?",
+         "Yes, as a stress test on EgoNRG (761 head-mounted videos, 32 people, 12 arm signals). MediaPipe sees a hand "
+         "in only about 5 % of frames because the arm signals happen outside the side-facing cameras, often with "
+         "gloves; landmark models reach 20–22 % (majority 8.4 %). Lesson: a landmark system needs the hand in front "
+         "of the camera; out-of-view signals need another sensor or a pixel-based video model."),
         ("How would you deploy it on glasses?",
-         "Export the classifier to ONNX/INT8 (done, < 1 MB), run MediaPipe on the device GPU/NPU, stream audio to "
+         "Export the classifier to ONNX/INT8 (done, static INT8 calibrated, < 1 MB), run MediaPipe on the device GPU/NPU, stream audio to "
          "an on-device Whisper (or a smaller distilled model), and keep the agent offline with an optional LLM."),
     ]
     for q, a in QA:

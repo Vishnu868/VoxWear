@@ -4,7 +4,7 @@
 
 Measures
   * per-model gesture-classifier latency (batch = 1, 1 thread), size, parameters
-  * ONNX export + dynamic INT8 quantisation of the neural models (size, latency, accuracy)
+  * ONNX export + static INT8 quantisation (calibrated on validation users) of the neural models (size, latency, accuracy)
   * MediaPipe HandLandmarker latency on real HaGRID crops
   * offline agent latency
   * full frame -> sentence pipeline latency / FPS, and the end-to-end latency budget
@@ -77,7 +77,18 @@ def main():
 
     # ---------------------------------------------------------------- ONNX + INT8
     import onnxruntime as ort
-    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_static
+
+    # Static INT8 (QDQ) calibrated on validation hands. Dynamic INT8 was tried first and lost 5-9 pp
+    # (activation ranges of the landmark inputs are badly served by on-the-fly per-batch scales).
+    xv = normalize_landmarks(load_hagrid(split="val", per_class=30, seed=2).lm)
+
+    class Calib(CalibrationDataReader):
+        def __init__(self):
+            self.it = iter([{"landmarks": xv[i:i + 64]} for i in range(0, len(xv), 64)])
+
+        def get_next(self):
+            return next(self.it, None)
     so = ort.SessionOptions()
     so.intra_op_num_threads = 1
     res["onnx"] = {}
@@ -88,11 +99,12 @@ def main():
             continue
         p = GesturePredictor(f, calibrated=False, threads=1)
         onnx_path = os.path.join(a.models_dir, f"gesture_{name}.onnx")
-        torch.onnx.export(p.model, torch.from_numpy(xs[:1]), onnx_path, input_names=["landmarks"],
+        torch.onnx.export(p.model, torch.from_numpy(xs[:2]), onnx_path, input_names=["landmarks"],
                           output_names=["logits"], dynamic_axes={"landmarks": {0: "batch"}, "logits": {0: "batch"}},
                           opset_version=17, dynamo=False)
         q_path = onnx_path.replace(".onnx", ".int8.onnx")
-        quantize_dynamic(onnx_path, q_path, weight_type=QuantType.QInt8)
+        quantize_static(onnx_path, q_path, Calib(), quant_format=QuantFormat.QDQ, per_channel=True,
+                        weight_type=QuantType.QInt8, activation_type=QuantType.QInt8)
         for tag, path in [("fp32", onnx_path), ("int8", q_path)]:
             s = ort.InferenceSession(path, so, providers=["CPUExecutionProvider"])
             med, p95 = timeit(lambda: s.run(None, {"landmarks": xs[:1]}))

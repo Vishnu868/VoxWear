@@ -1,0 +1,18 @@
+VoxWear scripted conversation on real data (HaGRID photos, LibriSpeech audio, COCO scene)
+gesture model: models/gesture_transformer.pt | agent: offline | whisper: base.en
+
+       [YOLO26n scene]: I see 3 people ahead, 2 chairs ahead, a cup on your left, a cake ahead, a dining table ahead.  (000000000113.jpg)
+   [camera -> gesture]: palm (99%, intent greeting, accepted) from 0c79bc8a-83c4-4415-91b0-32391eedfa9c.jpg [42 ms MediaPipe + 3.9 ms classifier]
+        VoxWear speaks: Hello!
+      [mic -> Whisper]: He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton
+       VoxWear display: They said: "He hoped there would be stew for dinner, turnips and carrots and bruised potatoes and fat mutton"
+   [camera -> gesture]: xsign (82%, intent cancel, accepted) from 6e3e95b9-b00e-453d-b7bc-c32aadf9dc7e.jpg [25 ms MediaPipe + 2.6 ms classifier]
+        VoxWear speaks: Cancel that, please.
+   [camera -> gesture]: grip (99%, intent drink_request, accepted) from 0fc33779-706a-4218-af92-3849c4fc9c82.jpg [23 ms MediaPipe + 2.3 ms classifier]
+        VoxWear speaks: I'd like some water. Could you pass me the cup on my left?
+   [camera -> gesture]: fist (99%, intent medical_alert, accepted) from 15489cd5-d272-4e44-8cfd-9c16c957ada1.jpg [22 ms MediaPipe + 2.3 ms classifier]
+        VoxWear speaks: I am in pain. Please get help.
+   [camera -> gesture]: fist (99%, intent medical_alert, accepted) from 15489cd5-d272-4e44-8cfd-9c16c957ada1.jpg [22 ms MediaPipe + 2.5 ms classifier]
+        VoxWear speaks: This is urgent: I am still in pain. Please call a nurse or doctor now.
+   [camera -> gesture]: hand_heart (99%, intent gratitude, accepted) from 2c3df5f6-60e6-456d-9a30-20a8c2430f2c.jpg [23 ms MediaPipe + 2.3 ms classifier]
+        VoxWear speaks: Thank you so much.

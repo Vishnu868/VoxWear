@@ -84,7 +84,7 @@ class LandmarkTransformer(nn.Module):
 
     def forward(self, x):                       # x: (B, 21, 2)
         h = self.inp(x) + self.joint
-        h = torch.cat([self.cls.expand(len(h), -1, -1), h], 1)
+        h = torch.cat([self.cls.expand(h.shape[0], -1, -1), h], 1)
         h = self.encoder(h)
         return self.head(self.norm(h[:, 0]))
 

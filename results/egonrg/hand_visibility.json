@@ -1,0 +1,57 @@
+{
+  "_data": {
+    "participant": "P0012",
+    "videos": 96,
+    "gestures": [
+      "Advance",
+      "Approve",
+      "Attention"
+    ],
+    "note": "all 4 head-mounted cameras of the same 24 recordings (3 gestures x 8 conditions)"
+  },
+  "views": {
+    "LF": {
+      "frames_with_hand": 0.0,
+      "videos_with_any_hand": 0.0,
+      "videos": 24
+    },
+    "LL": {
+      "frames_with_hand": 0.0,
+      "videos_with_any_hand": 0.0,
+      "videos": 24
+    },
+    "RF": {
+      "frames_with_hand": 0.07637685137938688,
+      "videos_with_any_hand": 0.375,
+      "videos": 24
+    },
+    "RR": {
+      "frames_with_hand": 0.07047289540114529,
+      "videos_with_any_hand": 0.4166666666666667,
+      "videos": 24
+    }
+  },
+  "LF_all_participants": {
+    "videos": 761,
+    "frames_with_hand": 0.04975124378109453,
+    "videos_with_any_hand": 0.21156373193166886,
+    "per_gesture_videos_with_any_hand": {
+      "Advance": 0.359375,
+      "Approve": 0.140625,
+      "Attention": 0.15384615384615385,
+      "Deictic": 0.15625,
+      "FollowMe": 0.296875,
+      "GoLeft": 0.078125,
+      "GoRight": 0.03225806451612903,
+      "Halt": 0.015873015873015872,
+      "MoveForward": 0.603448275862069,
+      "MoveInReverse": 0.734375,
+      "Rally": 0.0,
+      "Stop": 0.0
+    },
+    "by_cover_frames_with_hand": {
+      "Covered": 0.017893955949485698,
+      "Uncovered": 0.07182479383621103
+    }
+  }
+}
