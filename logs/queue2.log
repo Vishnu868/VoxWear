@@ -1,0 +1,7 @@
+++ dirname scripts/queue_resume.sh
++ cd scripts/..
++ python scripts/run_ablation.py --parts features learning augmentation
++ python scripts/benchmark_ondevice.py
++ python scripts/demo.py --conversation
++ echo QUEUE_DONE
+QUEUE_DONE

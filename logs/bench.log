@@ -1,0 +1,70 @@
+gcn {'latency_ms': 0.2991940000356408, 'latency_p95_ms': 0.3972873498810259, 'size_mb': 0.25490474700927734, 'accuracy_subset': 0.9629351740696278}
+lightgbm {'latency_ms': 0.8150584999384591, 'latency_p95_ms': 0.9694257000433024, 'size_mb': 6.573254585266113, 'accuracy_subset': 0.9597839135654261}
+logreg {'latency_ms': 0.2944145001038123, 'latency_p95_ms': 0.5147851498691124, 'size_mb': 0.010408401489257812, 'accuracy_subset': 0.9507803121248499}
+mlp {'latency_ms': 0.17050700000709185, 'latency_p95_ms': 0.2820248999796604, 'size_mb': 0.4497804641723633, 'accuracy_subset': 0.9629351740696278}
+random_forest {'latency_ms': 5.818998999984615, 'latency_p95_ms': 5.966261200171629, 'size_mb': 57.82522201538086, 'accuracy_subset': 0.9565826330532213}
+transformer {'latency_ms': 0.8722965001197736, 'latency_p95_ms': 1.2318553999079993, 'size_mb': 1.2198991775512695, 'accuracy_subset': 0.9640356142456983}
+xgboost {'latency_ms': 2.272870999945553, 'latency_p95_ms': 2.816398600066346, 'size_mb': 8.165992736816406, 'accuracy_subset': 0.9615846338535414}
+/home/user/VoxWear/scripts/benchmark_ondevice.py:102: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(p.model, torch.from_numpy(xs[:2]), onnx_path, input_names=["landmarks"],
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.0.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.0.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.1.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.1.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.2.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.2.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.3.norm1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'encoder.layers.3.norm2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'norm.weight' with rank 1
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+transformer fp32 {'latency_ms': 0.5643664999297471, 'latency_p95_ms': 0.9289753500752339, 'size_mb': 1.3024234771728516, 'accuracy_subset': 0.9640356142456983}
+transformer int8 {'latency_ms': 1.291204500034837, 'latency_p95_ms': 1.7518559499876571, 'size_mb': 0.6164951324462891, 'accuracy_subset': 0.9608343337334934}
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Axis 1 is out-of-range for weight 'norms.0.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'norms.1.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'norms.2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'norms.3.weight' with rank 1
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+gcn fp32 {'latency_ms': 0.1087610000922723, 'latency_p95_ms': 0.15738350007268298, 'size_mb': 0.2504892349243164, 'accuracy_subset': 0.9629351740696278}
+gcn int8 {'latency_ms': 0.16946550022112206, 'latency_p95_ms': 0.21352805026708663, 'size_mb': 0.1160421371459961, 'accuracy_subset': 0.9596838735494198}
+WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+WARNING:root:Axis 1 is out-of-range for weight 'net.2.weight' with rank 1
+WARNING:root:Axis 1 is out-of-range for weight 'net.6.weight' with rank 1
+WARNING:root:Please consider pre-processing before quantization. See https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md 
+mlp fp32 {'latency_ms': 0.012618000027941889, 'latency_p95_ms': 0.015152349919844708, 'size_mb': 0.44686412811279297, 'accuracy_subset': 0.9629351740696278}
+mlp int8 {'latency_ms': 0.04012399995190208, 'latency_p95_ms': 0.05993019999550593, 'size_mb': 0.14740848541259766, 'accuracy_subset': 0.9590336134453782}
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1796945826.197190    1980 engine_factory.h:258] Failed to register engine: ALREADY_EXISTS: Engine type already exists: 3
+=== Source Location Trace: ===
+third_party/odml/litert_lm/runtime/engine/engine_factory.h:170
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7f8dfc003a60, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7f8dfc074df0, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+W0000 00:00:1796945826.272831    2079 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+pipeline {'model': 'transformer', 'latency_ms': 21.27293200010172, 'fps': 47.00809460563398}
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7f8dfc003a60, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7f8dfc074df0, name=CpuAccelerator
+{
+  "gesture_to_speech_ms": {
+    "camera_frame@30fps": 33.0,
+    "hand_landmarks": 19.150226000419934,
+    "classifier": 0.8722965001197736,
+    "smoothing_window(5 frames)": 165.0,
+    "agent_offline": 0.0023365000743069686,
+    "tts_start(est.)": 150.0
+  },
+  "gesture_to_speech_total_ms": 368.024859000614,
+  "speech_to_text_ms": {
+    "buffer(3 s)": 3000.0,
+    "whisper_base.en_chunk(4 threads)": 431.55717849731445
+  },
+  "speech_to_text_total_ms": 3431.5571784973145,
+  "scene_update_ms(every 5 s, async)": 28.806656499909877
+}

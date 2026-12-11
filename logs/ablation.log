@@ -1,0 +1,60 @@
+[0]	validation_0-mlogloss:2.24075
+[100]	validation_0-mlogloss:0.16326
+[184]	validation_0-mlogloss:0.16313
+features all 86 {'accuracy': 0.9567033354903229, 'macro_f1': 0.9567206694649842, 'n_features': 86, 'time_s': 33.3540575504303}
+[0]	validation_0-mlogloss:2.35554
+[100]	validation_0-mlogloss:0.19663
+[200]	validation_0-mlogloss:0.18323
+[260]	validation_0-mlogloss:0.18481
+features coords only {'accuracy': 0.9520265897993999, 'macro_f1': 0.9519608450038854, 'n_features': 63, 'time_s': 37.88761353492737}
+[0]	validation_0-mlogloss:2.36995
+[100]	validation_0-mlogloss:0.28050
+[200]	validation_0-mlogloss:0.27307
+[229]	validation_0-mlogloss:0.27391
+features geometry only (no coords) {'accuracy': 0.9198776398611683, 'macro_f1': 0.9197963241036378, 'n_features': 23, 'time_s': 20.55114245414734}
+[0]	validation_0-mlogloss:2.23278
+[100]	validation_0-mlogloss:0.16886
+[192]	validation_0-mlogloss:0.16716
+features coords + distances {'accuracy': 0.9553209012294841, 'macro_f1': 0.9553125590098792, 'n_features': 78, 'time_s': 34.85486316680908}
+[0]	validation_0-mlogloss:2.22659
+[100]	validation_0-mlogloss:0.16100
+[180]	validation_0-mlogloss:0.16126
+features all - palm_normal {'accuracy': 0.9561444790870052, 'macro_f1': 0.9561757459517852, 'n_features': 83, 'time_s': 31.90660333633423}
+[0]	validation_0-mlogloss:2.24294
+[100]	validation_0-mlogloss:0.16624
+[189]	validation_0-mlogloss:0.16524
+features all - angles {'accuracy': 0.9553503147243956, 'macro_f1': 0.9553560488751113, 'n_features': 81, 'time_s': 34.267170667648315}
+[0]	validation_0-mlogloss:2.62961
+[100]	validation_0-mlogloss:0.29095
+[181]	validation_0-mlogloss:0.28902
+learning xgboost@100 {'accuracy': 0.9292899582328372, 'macro_f1': 0.9291992041663812, 'train_hands': 3400, 'time_s': 6.2760491371154785}
+learning mlp@100 {'accuracy': 0.9370551208894641, 'macro_f1': 0.93645433904103, 'train_hands': 3400, 'time_s': 3.779827117919922}
+learning transformer@100 {'accuracy': 0.9287016883346079, 'macro_f1': 0.9279981476472045, 'train_hands': 3400, 'time_s': 77.04963779449463}
+[0]	validation_0-mlogloss:2.41562
+[100]	validation_0-mlogloss:0.23343
+[162]	validation_0-mlogloss:0.23518
+learning xgboost@300 {'accuracy': 0.9442614271427731, 'macro_f1': 0.9440901357202194, 'train_hands': 10200, 'time_s': 8.298977136611938}
+learning mlp@300 {'accuracy': 0.9480263544914407, 'macro_f1': 0.9477710072285217, 'train_hands': 10200, 'time_s': 4.0488340854644775}
+learning transformer@300 {'accuracy': 0.947791046532149, 'macro_f1': 0.947477330868705, 'train_hands': 10200, 'time_s': 139.0433497428894}
+[0]	validation_0-mlogloss:2.28560
+[100]	validation_0-mlogloss:0.17935
+[172]	validation_0-mlogloss:0.18066
+learning xgboost@1000 {'accuracy': 0.9530560621213012, 'macro_f1': 0.9530442124819462, 'train_hands': 34000, 'time_s': 20.599525213241577}
+learning mlp@1000 {'accuracy': 0.9547620448261662, 'macro_f1': 0.9545546448704552, 'train_hands': 34000, 'time_s': 8.73525857925415}
+learning transformer@1000 {'accuracy': 0.9550561797752809, 'macro_f1': 0.9549447290066325, 'train_hands': 34000, 'time_s': 409.1955988407135}
+[0]	validation_0-mlogloss:2.22105
+[100]	validation_0-mlogloss:0.15578
+[197]	validation_0-mlogloss:0.15445
+learning xgboost@3000 {'accuracy': 0.9580269427613389, 'macro_f1': 0.9580028143727214, 'train_hands': 102000, 'time_s': 48.62124681472778}
+learning mlp@3000 {'accuracy': 0.9605565033237249, 'macro_f1': 0.9604523338451031, 'train_hands': 102000, 'time_s': 24.006965160369873}
+learning transformer@3000 {'accuracy': 0.960938878757574, 'macro_f1': 0.9609126854984789, 'train_hands': 102000, 'time_s': 898.6760125160217}
+[0]	validation_0-mlogloss:2.20261
+[100]	validation_0-mlogloss:0.14655
+[200]	validation_0-mlogloss:0.14257
+[223]	validation_0-mlogloss:0.14296
+learning xgboost@6000 {'accuracy': 0.9606741573033708, 'macro_f1': 0.9607026068637777, 'train_hands': 204000, 'time_s': 100.46327018737793}
+learning mlp@6000 {'accuracy': 0.9618212836049179, 'macro_f1': 0.961765298814543, 'train_hands': 204000, 'time_s': 44.73832154273987}
+augmentation mlp@1000_aug {'accuracy': 0.9571739514089064, 'macro_f1': 0.9570144199544709}
+augmentation mlp@1000_noaug {'accuracy': 0.9578210482969587, 'macro_f1': 0.957640036890156}
+augmentation transformer@1000_aug {'accuracy': 0.9553209012294841, 'macro_f1': 0.9552068239308812}
+augmentation transformer@1000_noaug {'accuracy': 0.9548208718159892, 'macro_f1': 0.9546613835123656}

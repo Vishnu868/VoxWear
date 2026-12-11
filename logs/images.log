@@ -1,0 +1,21 @@
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1796929869.593104    3623 engine_factory.h:258] Failed to register engine: ALREADY_EXISTS: Engine type already exists: 3
+=== Source Location Trace: ===
+third_party/odml/litert_lm/runtime/engine/engine_factory.h:170
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7ff77c003880, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+INFO: [environment.cc:36] Creating LiteRT environment with options
+INFO: [accelerator_registry.cc:54] RegisterAccelerator: ptr=0x7ff770002680, name=CpuAccelerator
+INFO: [cpu_registry.cc:75] XNNPACK CPU accelerator registered.
+INFO: [compiled_model.cc:1277] Flatbuffer model initialized directly from incoming litert model.
+W0000 00:00:1796929869.762110    3650 landmark_projection_calculator.cc:81] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7ff77c003880, name=CpuAccelerator
+INFO: [accelerator_registry.cc:43] DestroyAccelerator: ptr=0x7ff770002680, name=CpuAccelerator
+fpv_crop {'n': 329, 'detection_rate': 0.9726443768996961, 'accuracy_when_detected': 0.946875, 'end_to_end_accuracy': 0.9209726443768997, 'landmark_error_vs_annotation': 0.038380020373988834}
+full_frame {'n': 329, 'detection_rate': 0.9696048632218845, 'accuracy_when_detected': 0.9278996865203761, 'end_to_end_accuracy': 0.8996960486322189, 'landmark_error_vs_annotation': 0.0448027416340529}
+night_vision {'n': 329, 'detection_rate': 0.0425531914893617, 'accuracy_when_detected': 0.5714285714285714, 'end_to_end_accuracy': 0.0243161094224924, 'landmark_error_vs_annotation': 0.10510906770462072}
+low_light {'n': 329, 'detection_rate': 0.2553191489361702, 'accuracy_when_detected': 0.7738095238095238, 'end_to_end_accuracy': 0.19756838905775076, 'landmark_error_vs_annotation': 0.0803828284497364}
+low_light_enh {'n': 329, 'detection_rate': 0.574468085106383, 'accuracy_when_detected': 0.8783068783068783, 'end_to_end_accuracy': 0.5045592705167173, 'landmark_error_vs_annotation': 0.04927077895145199}

@@ -1,0 +1,8 @@
++ python scripts/analyze_gesture.py
++ python scripts/eval_vision.py --models yolov8n yolo11n yolo26n yolo26s
++ python scripts/eval_speech.py --models tiny.en base.en small.en turbo --n 150
+++ python -c 'import json;b=json.load(open('\''results/gesture/summary.json'\''))['\''best_by_val'\''];print(f'\''models/gesture_{b}.pt'\'' if b in ('\''mlp'\'','\''gcn'\'','\''transformer'\'') else f'\''models/gesture_{b}.joblib'\'')'
++ BEST=models/gesture_transformer.pt
++ python scripts/eval_images.py --model models/gesture_transformer.pt
++ python scripts/benchmark_ondevice.py
++ python scripts/run_ablation.py --parts features learning augmentation
